@@ -51,16 +51,6 @@ export function AppSidebar() {
             <span className="">LinguaSphere</span>
           </Link>
           <div className="ml-auto flex items-center gap-4">
-             <div className="flex items-center gap-3">
-                 <Avatar className="h-8 w-8">
-                  <AvatarImage src={`https://avatar.vercel.sh/${mockUser.displayName}.png`} alt={mockUser.displayName} />
-                  <AvatarFallback>{mockUser.displayName.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div className="text-left">
-                  <p className="text-sm font-medium">{mockUser.displayName}</p>
-                  <p className="text-xs text-muted-foreground">{mockUser.email}</p>
-                </div>
-            </div>
             <Button variant="ghost" size="icon" className="rounded-full">
               <Bell className="h-5 w-5" />
             </Button>
