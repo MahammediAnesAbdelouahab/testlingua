@@ -1,0 +1,64 @@
+export type User = {
+  uid: string;
+  displayName: string;
+  email: string;
+  role: "student" | "teacher";
+  xp: number;
+  streak: number;
+  createdAt: Date;
+  learningGoals: string;
+  pastActivity: string;
+};
+
+export type LessonChunk = {
+  type: "text" | "mcq";
+  content: string;
+  options?: string[];
+  answer?: string;
+};
+
+export type Lesson = {
+  id: string;
+  track: "general" | "business" | "medical" | "engineering" | "media";
+  title: string;
+  level: "A1" | "A2" | "B1" | "B2" | "C1";
+  chunks: LessonChunk[];
+  description: string;
+};
+
+export type Progress = {
+  id: string;
+  uid: string;
+  lessonId: string;
+  completed: boolean;
+  score: number;
+  updatedAt: Date;
+};
+
+export type CulturalCapsule = {
+  id: string;
+  title: string;
+  region: string;
+  shortText: string;
+  mediaUrl: string;
+  imageHint: string;
+};
+
+export type CvProfile = {
+  uid: string;
+  fullName: string;
+  headline: string;
+  summary: string;
+  skills: string[];
+  education: string[];
+  experience: string[];
+  updatedAt: Date;
+};
+
+export type Certificate = {
+  id: string;
+  uid: string;
+  title: string;
+  issuedAt: Date;
+  verificationCode: string;
+};

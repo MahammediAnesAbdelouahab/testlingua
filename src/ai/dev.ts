@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/weekly-mission-personalization.ts';
+import '@/ai/flows/lesson-chunk-generation.ts';
+import '@/ai/flows/cv-headline-suggestion.ts';

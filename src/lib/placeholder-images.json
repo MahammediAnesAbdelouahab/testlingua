@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "japan-tea",
+      "description": "A traditional Japanese tea ceremony.",
+      "imageUrl": "https://images.unsplash.com/photo-1577016029703-cc22a7c0c28c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxqYXBhbmVzZSUyMHRlYXxlbnwwfHx8fDE3NjcxMjcwNzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "japanese tea"
+    },
+    {
+      "id": "italian-pasta",
+      "description": "A chef making fresh pasta in Italy.",
+      "imageUrl": "https://images.unsplash.com/photo-1712112118681-745526e095b8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtYWtpbmclMjBwYXN0YXxlbnwwfHx8fDE3NjcxMjcwNzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "making pasta"
+    },
+    {
+      "id": "brazil-carnival",
+      "description": "Colorful costumes at the Carnival in Rio de Janeiro, Brazil.",
+      "imageUrl": "https://images.unsplash.com/photo-1742541922679-95cc82ba6c7d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxicmF6aWwlMjBjYXJuaXZhbHxlbnwwfHx8fDE3NjcxMjcwNzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "brazil carnival"
+    },
+    {
+      "id": "egypt-market",
+      "description": "A bustling market scene in Cairo, Egypt.",
+      "imageUrl": "https://images.unsplash.com/photo-1697453809055-7e07a89326b4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxlZ3lwdCUyMG1hcmtldHxlbnwwfHx8fDE3NjcxMjcwNzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "egypt market"
+    },
+    {
+      "id": "spain-flamenco",
+      "description": "A passionate flamenco dancer in Spain.",
+      "imageUrl": "https://images.unsplash.com/photo-1720858644956-8d414660c55d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxmbGFtZW5jbyUyMGRhbmNlcnxlbnwwfHx8fDE3NjcxMjcwNzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "flamenco dancer"
+    }
+  ]
 }
