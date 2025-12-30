@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Trophy,
   BarChart3,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -48,6 +49,10 @@ export function AppSidebar({ className, onLinkClick }: AppSidebarProps) {
           <LinguaSphereLogo className="h-6 w-6" />
           <span className="">LinguaSphere</span>
         </Link>
+         {/* Optional: Add a close button for the floating sidebar view */}
+         <Button variant="ghost" size="icon" className="ml-auto md:hidden" onClick={onLinkClick}>
+             <X className="h-4 w-4" />
+         </Button>
       </div>
       <div className="flex-1 overflow-y-auto">
         <nav className="grid items-start px-2 text-sm font-medium lg:px-4 py-4">

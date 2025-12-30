@@ -30,48 +30,65 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="grid min-h-screen w-full md:grid-cols-[auto_1fr]">
-       <div className={cn(!sidebarOpen && "hidden", "md:block")}>
-        <AppSidebar />
-      </div>
+    <div className="flex min-h-screen w-full flex-col">
+       {/* Mobile Sidebar (Sheet) */}
+        <div className="md:hidden">
+            <Sheet>
+                <SheetTrigger asChild>
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        className="shrink-0 md:hidden"
+                    >
+                        <Menu className="h-5 w-5" />
+                        <span className="sr-only">Toggle navigation menu</span>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="flex flex-col p-0">
+                    <AppSidebar />
+                </SheetContent>
+            </Sheet>
+        </div>
+
+        {/* Desktop Floating Sidebar */}
+        <div className={cn(
+            "fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out md:flex",
+            sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        )}>
+            <AppSidebar className="w-[280px]" />
+        </div>
+
+        {/* Scrim */}
+        {sidebarOpen && (
+            <div 
+                onClick={() => setSidebarOpen(false)}
+                className="fixed inset-0 z-40 bg-black/20 md:block"
+            ></div>
+        )}
       
-      <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
-          <Sheet>
-            <SheetTrigger asChild>
+      <div className={cn("flex flex-col flex-1 transition-all duration-300 ease-in-out", sidebarOpen ? "md:pl-[280px]" : "pl-0")}>
+        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+          <div className="flex items-center gap-4">
               <Button
                 variant="outline"
                 size="icon"
-                className="shrink-0 md:hidden"
+                className="shrink-0"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
               >
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="flex flex-col p-0">
-              <AppSidebar />
-            </SheetContent>
-          </Sheet>
-
-           <Button
-              variant="outline"
-              size="icon"
-              className="shrink-0 hidden md:flex"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-            >
-              <Menu className="h-5 w-5" />
-              <span className="sr-only">Toggle navigation menu</span>
-            </Button>
+              <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
+                  <LinguaSphereLogo className="h-6 w-6" />
+                  <span className="">LinguaSphere</span>
+              </Link>
+          </div>
 
 
            <div className="w-full flex-1">
-             <Link href="/dashboard" className="hidden items-center gap-2 font-headline font-semibold ml-4 md:flex">
-                <LinguaSphereLogo className="h-6 w-6" />
-                <span className="">LinguaSphere</span>
-              </Link>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="rounded-full">
