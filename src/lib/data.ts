@@ -1,11 +1,12 @@
-import type { User, Lesson, CvProfile, Progress, PlacementTestQuestion, Certificate } from './types';
+import type { User, Lesson, CvProfile, Progress, PlacementTestQuestion, Certificate, UserStats } from './types';
 
-export const mockUser: User = {
+export let mockUser: User = {
   uid: 'user123',
   displayName: 'Alex',
   email: 'alex@example.com',
   role: 'teacher',
   xp: 1450,
+  stars: 8,
   streak: 12,
   createdAt: new Date('2023-01-15T09:00:00Z'),
   learningGoals: "To improve my English for career advancement.",
@@ -13,7 +14,39 @@ export const mockUser: User = {
   cefrLevel: 'B1',
   lastCompletionAt: new Date('2024-07-22T14:30:00Z'), // Yesterday for streak logic
   wantsXrUpdates: false,
+  weeklyMission: {
+    weekId: '2024-W30',
+    lessonsTarget: 3,
+    capsulesTarget: 3,
+    completedLessons: 2,
+    completedCapsules: 1,
+    claimed: false,
+  },
+  lastActiveAt: new Date(),
 };
+
+export const mockLeaderboard: Partial<User>[] = [
+  { displayName: 'Chris', xp: 3200 },
+  { displayName: 'Jamie', xp: 2850 },
+  { displayName: 'Pat', xp: 2500 },
+  { displayName: 'Taylor', xp: 2100 },
+  { displayName: 'Jordan', xp: 1800 },
+  mockUser,
+  { displayName: 'Morgan', xp: 1200 },
+  { displayName: 'Casey', xp: 950 },
+  { displayName: 'Riley', xp: 700 },
+  { displayName: 'Skyler', xp: 450 },
+].sort((a,b) => (b.xp || 0) - (a.xp || 0));
+
+export let mockUserStats: UserStats = {
+    uid: 'user123',
+    avgLessonScore: 88,
+    lessonsCompleted: 3,
+    capsulesCompleted: 2,
+    last7DaysActive: 5,
+    cognitiveLoadIndex: 65,
+    affectiveFilterIndex: 78,
+}
 
 export const mockLessons: Lesson[] = [
   // General
@@ -59,7 +92,7 @@ export const mockLessons: Lesson[] = [
       { type: 'text', content: 'A professional email should always start with a clear and concise subject line.' },
       { type: 'mcq', content: 'Which is the best subject line?', options: ['hey', 'Important!!!', 'Meeting', 'Meeting Request: Marketing Strategy Discussion'], answer: 'Meeting Request: Marketing Strategy Discussion', explanation: 'A good subject line is specific and informative.' },
       { type: 'text', content: 'Use a formal salutation. For someone you don\'t know, "Dear Mr. Smith," or "Dear Ms. Jones," is appropriate. If you know them, "Hi John," can be acceptable depending on the workplace culture.' },
-      { type: 'mcq', content: 'Which is a formal salutation for an email?', options: ['Hey dude,', 'What\'s up,', 'Yo,', 'Dear Hiring Manager,'], answer: 'Dear Hiring Manager,', explanation: '"Dear..." followed by a title is a standard formal salutation.' },
+      { type 'mcq', content: 'Which is a formal salutation for an email?', options: ['Hey dude,', 'What\'s up,', 'Yo,', 'Dear Hiring Manager,'], answer: 'Dear Hiring Manager,', explanation: '"Dear..." followed by a title is a standard formal salutation.' },
       { type: 'text', content: 'End your email with a professional closing, such as "Sincerely,", "Best regards,", or "Kind regards," followed by your full name and title.' },
       { type: 'mcq', content: 'Which is NOT a professional closing for an email?', options: ['Best regards,', 'Cheers,', 'Sincerely,', 'Thank you,'], answer: 'Cheers,', explanation: '"Cheers" is generally considered informal and is more common in British English.' }
     ],
@@ -148,7 +181,7 @@ export const mockCvProfile: CvProfile = {
   updatedAt: new Date(),
 };
 
-export const mockProgress: Progress[] = [
+export let mockProgress: Progress[] = [
     {
         id: 'progress1',
         uid: 'user123',

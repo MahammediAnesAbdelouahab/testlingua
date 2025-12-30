@@ -7,6 +7,8 @@ import {
   LayoutDashboard,
   Menu,
   User,
+  BarChart3,
+  Trophy
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -35,6 +37,8 @@ const navItems = [
   { href: '/dashboard/culture', icon: Globe2, label: 'Culture' },
   { href: '/dashboard/career', icon: Briefcase, label: 'Career' },
   { href: '/dashboard/teach', icon: GraduationCap, label: 'Teach' },
+  { href: '/dashboard/leaderboard', icon: Trophy, label: 'Leaderboard' },
+  { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
   { href: '/dashboard/profile', icon: User, label: 'Profile' },
 ];
 

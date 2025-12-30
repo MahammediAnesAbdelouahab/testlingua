@@ -11,6 +11,8 @@ import {
   LogOut,
   Settings,
   User,
+  Trophy,
+  BarChart3
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -32,7 +34,8 @@ const navItems = [
   { href: '/dashboard/culture', icon: Globe2, label: 'Culture' },
   { href: '/dashboard/career', icon: Briefcase, label: 'Career' },
   { href: '/dashboard/teach', icon: GraduationCap, label: 'Teach' },
-  { href: '/dashboard/profile', icon: User, label: 'Profile' },
+  { href: '/dashboard/leaderboard', icon: Trophy, label: 'Leaderboard' },
+  { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
 ];
 
 export function AppSidebar() {
@@ -64,7 +67,7 @@ export function AppSidebar() {
             ))}
           </nav>
         </div>
-        <div className="mt-auto p-4">
+        <div className="mt-auto p-4 border-t">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex h-auto w-full items-center justify-start gap-2 p-2">

@@ -1,9 +1,19 @@
+export type WeeklyMission = {
+  weekId: string;
+  lessonsTarget: number;
+  capsulesTarget: number;
+  completedLessons: number;
+  completedCapsules: number;
+  claimed: boolean;
+};
+
 export type User = {
   uid: string;
   displayName: string;
   email: string;
   role: "student" | "teacher";
   xp: number;
+  stars: number;
   streak: number;
   createdAt: Date;
   learningGoals: string;
@@ -11,6 +21,8 @@ export type User = {
   cefrLevel?: "A1" | "A2" | "B1" | "B2" | "C1";
   lastCompletionAt?: Date;
   wantsXrUpdates?: boolean;
+  weeklyMission: WeeklyMission;
+  lastActiveAt: Date;
 };
 
 export type LessonChunk = {
@@ -90,7 +102,7 @@ export type CvProfile = {
 
 export type Certificate = {
   id: string;
-  uid: string;
+  uid:string;
   title: string;
   issuedAt: Date;
   verificationCode: string;
@@ -102,4 +114,14 @@ export type PlacementTestQuestion = {
   question: string;
   options: string[];
   answer: string;
+};
+
+export type UserStats = {
+    uid: string;
+    avgLessonScore: number;
+    lessonsCompleted: number;
+    capsulesCompleted: number;
+    last7DaysActive: number;
+    cognitiveLoadIndex: number;
+    affectiveFilterIndex: number;
 };
