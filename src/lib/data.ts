@@ -1,3 +1,4 @@
+
 import type { User, Lesson, CvProfile, Progress, PlacementTestQuestion, Certificate, UserStats } from './types';
 
 export let mockUser: User = {
@@ -92,7 +93,7 @@ export const mockLessons: Lesson[] = [
       { type: 'text', content: 'A professional email should always start with a clear and concise subject line.' },
       { type: 'mcq', content: 'Which is the best subject line?', options: ['hey', 'Important!!!', 'Meeting', 'Meeting Request: Marketing Strategy Discussion'], answer: 'Meeting Request: Marketing Strategy Discussion', explanation: 'A good subject line is specific and informative.' },
       { type: 'text', content: 'Use a formal salutation. For someone you don\'t know, "Dear Mr. Smith," or "Dear Ms. Jones," is appropriate. If you know them, "Hi John," can be acceptable depending on the workplace culture.' },
-      { type 'mcq', content: 'Which is a formal salutation for an email?', options: ['Hey dude,', 'What\'s up,', 'Yo,', 'Dear Hiring Manager,'], answer: 'Dear Hiring Manager,', explanation: '"Dear..." followed by a title is a standard formal salutation.' },
+      { type: 'mcq', content: 'Which is a formal salutation for an email?', options: ['Hey dude,', 'What\'s up,', 'Yo,', 'Dear Hiring Manager,'], answer: 'Dear Hiring Manager,', explanation: '"Dear..." followed by a title is a standard formal salutation.' },
       { type: 'text', content: 'End your email with a professional closing, such as "Sincerely,", "Best regards,", or "Kind regards," followed by your full name and title.' },
       { type: 'mcq', content: 'Which is NOT a professional closing for an email?', options: ['Best regards,', 'Cheers,', 'Sincerely,', 'Thank you,'], answer: 'Cheers,', explanation: '"Cheers" is generally considered informal and is more common in British English.' }
     ],
