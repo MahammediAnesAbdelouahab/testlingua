@@ -108,7 +108,7 @@ export const mockLessons: Lesson[] = [
         { type: 'mcq', content: 'An earthquake happened yesterday. What is the best headline tense?', options: ['Earthquake Struck City', 'Earthquake Strikes City', 'Earthquake Will Strike City', 'City Was Struck By Earthquake'], answer: 'Earthquake Strikes City', explanation: 'Headlines use the simple present tense for recent past events to make them sound more current.' },
         { type: 'text', content: 'Headlines often omit articles like "a," "an," and "the" to save space and be more punchy.' },
         { type: 'mcq', content: 'Which headline is written in the correct "headlinese" style?', options: ['A Man Wins the Lottery', 'The President Gives a Speech', 'Police Arrest Suspect in Robbery', 'The Cat Was Rescued from a Tree'], answer: 'Police Arrest Suspect in Robbery', explanation: 'This headline correctly omits the article "a" and uses the present tense.' },
-        { typetext', content: 'Using strong, active verbs makes headlines more engaging.' },
+        { type: 'text', content: 'Using strong, active verbs makes headlines more engaging.' },
         { type: 'mcq', content: 'Which verb is stronger for a headline about a company\'s profits?', options: ['Profits Go Up', 'Profits Are Higher', 'Profits Increase', 'Profits Soar'], answer: 'Profits Soar', explanation: '"Soar" is a vivid, powerful verb that implies a dramatic increase.' },
     ],
   },
