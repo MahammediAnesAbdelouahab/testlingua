@@ -59,14 +59,32 @@ export type CultureProgress = {
 };
 
 
+export type EducationEntry = {
+    school: string;
+    degree: string;
+    startYear: number;
+    endYear: number;
+};
+
+export type ExperienceEntry = {
+    company: string;
+    role: string;
+    start: string;
+    end: string;
+    bullets: { value: string }[];
+};
+
 export type CvProfile = {
   uid: string;
   fullName: string;
   headline: string;
   summary: string;
-  skills: string[];
-  education: string[];
-  experience: string[];
+  email: string;
+  phone?: string;
+  location?: string;
+  skills: { value: string }[];
+  education: EducationEntry[];
+  experience: ExperienceEntry[];
   updatedAt: Date;
 };
 
@@ -76,6 +94,7 @@ export type Certificate = {
   title: string;
   issuedAt: Date;
   verificationCode: string;
+  criteria: string;
 };
 
 export type PlacementTestQuestion = {

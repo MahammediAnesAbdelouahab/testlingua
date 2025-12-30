@@ -1,4 +1,4 @@
-import type { User, Lesson, CvProfile, Progress, PlacementTestQuestion } from './types';
+import type { User, Lesson, CvProfile, Progress, PlacementTestQuestion, Certificate } from './types';
 
 export const mockUser: User = {
   uid: 'user123',
@@ -117,11 +117,34 @@ export const mockLessons: Lesson[] = [
 export const mockCvProfile: CvProfile = {
   uid: 'user123',
   fullName: 'Alex Doe',
+  email: 'alex.doe@email.com',
+  phone: '+1-202-555-0176',
+  location: 'San Francisco, CA',
   headline: 'Aspiring Marketing Professional with a passion for digital strategies.',
   summary: 'A recent marketing graduate with hands-on experience in social media management and content creation. Eager to apply academic knowledge and creative skills to a dynamic marketing team. Fluent in English.',
-  skills: ['Social Media Marketing', 'Content Creation', 'SEO Basics', 'Google Analytics', 'Professional Communication'],
-  education: ['B.S. in Marketing, University of Example (2020-2024)'],
-  experience: ['Marketing Intern, Tech Solutions Inc. (Summer 2023)'],
+  skills: [
+    { value: 'Social Media Marketing' }, 
+    { value: 'Content Creation' },
+    { value: 'SEO Basics' }, 
+    { value: 'Google Analytics' },
+    { value: 'Professional Communication' },
+  ],
+  education: [{ 
+    school: 'University of Example', 
+    degree: 'B.S. in Marketing', 
+    startYear: 2020, 
+    endYear: 2024 
+  }],
+  experience: [{ 
+    company: 'Tech Solutions Inc.', 
+    role: 'Marketing Intern', 
+    start: 'May 2023', 
+    end: 'Aug 2023',
+    bullets: [
+        { value: 'Managed social media accounts, increasing engagement by 15%.' },
+        { value: 'Wrote and scheduled 20+ blog posts using a CMS.' },
+    ]
+  }],
   updatedAt: new Date(),
 };
 
@@ -138,11 +161,50 @@ export const mockProgress: Progress[] = [
         id: 'progress2',
         uid: 'user123',
         lessonId: 'business-english-1',
-        completed: false,
-        score: 50,
+        completed: true,
+        score: 80,
         updatedAt: new Date('2023-10-05T14:30:00Z'),
+    },
+    {
+        id: 'progress3',
+        uid: 'user123',
+        lessonId: 'medical-english-1',
+        completed: true,
+        score: 90,
+        updatedAt: new Date('2023-10-08T11:00:00Z'),
     }
 ];
+
+export let mockCertificates: Certificate[] = [
+    {
+        id: 'cert1',
+        uid: 'user123',
+        title: 'Foundations of General English Certificate',
+        issuedAt: new Date('2023-10-20T10:00:00Z'),
+        verificationCode: 'ABC-123-XYZ',
+        criteria: "Completed 3 lessons and 3 cultural capsules",
+    }
+];
+
+export function issueNewCertificate(uid: string, title: string): Certificate | null {
+    const verificationCode = 
+        Math.random().toString(36).substring(2, 6).toUpperCase() + '-' +
+        Math.random().toString(36).substring(2, 6).toUpperCase() + '-' +
+        Math.random().toString(36).substring(2, 6).toUpperCase();
+
+    const newCert: Certificate = {
+        id: `cert${mockCertificates.length + 1}`,
+        uid: uid,
+        title: title,
+        issuedAt: new Date(),
+        verificationCode: verificationCode,
+        criteria: "Completed 3 lessons and 3 cultural capsules"
+    };
+
+    mockCertificates.push(newCert);
+    return newCert;
+}
+
 
 export const placementTestQuestions: PlacementTestQuestion[] = [
   // A1
