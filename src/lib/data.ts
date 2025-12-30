@@ -8,31 +8,31 @@ export const mockUser: User = {
   xp: 1450,
   streak: 12,
   createdAt: new Date('2023-01-15T09:00:00Z'),
-  learningGoals: "To become fluent in Spanish for a trip to South America.",
-  pastActivity: "Completed several beginner Spanish lessons, focusing on vocabulary and basic grammar."
+  learningGoals: "To improve my English for career advancement.",
+  pastActivity: "Completed several business English lessons, focusing on vocabulary and formal communication."
 };
 
 export const mockLessons: Lesson[] = [
   {
-    id: 'spanish-101',
+    id: 'english-101',
     track: 'general',
     level: 'A1',
-    title: 'Greetings in Spanish',
-    description: 'Learn the most common ways to greet people and introduce yourself in Spanish.',
+    title: 'Common English Greetings',
+    description: 'Learn the most common ways to greet people and introduce yourself in English.',
     chunks: [
       {
         type: 'text',
-        content: '¡Hola! is the most common greeting in Spanish. You can use it at any time of day. To introduce yourself, you can say "Me llamo..." followed by your name.',
+        content: '"Hello!" is the most common greeting in English. You can use it at any time of day. To introduce yourself, you can say "My name is..." followed by your name.',
       },
       {
         type: 'mcq',
-        content: 'How do you say "Hello" in Spanish?',
-        options: ['Adiós', 'Gracias', 'Hola', 'Por favor'],
-        answer: 'Hola',
+        content: 'How do you say "Hello" in English?',
+        options: ['Goodbye', 'Thank you', 'Hello', 'Please'],
+        answer: 'Hello',
       },
       {
         type: 'text',
-        content: 'To say goodbye, you can use "Adiós". For a more informal see you later, you can say "Hasta luego".',
+        content: 'To say goodbye, you can use "Goodbye". For a more informal "see you later", you can say "See you later".',
       },
     ],
   },
@@ -56,34 +56,40 @@ export const mockLessons: Lesson[] = [
     ],
   },
   {
-    id: 'medical-french-2',
+    id: 'medical-english-1',
     track: 'medical',
     level: 'B2',
     title: 'Patient Consultation',
-    description: 'Learn key phrases for conducting a patient consultation in French.',
+    description: 'Learn key phrases for conducting a patient consultation in English.',
     chunks: [
       {
         type: 'text',
-        content: 'To ask a patient "Where does it hurt?", you can say "Où avez-vous mal ?". This is a fundamental question in any medical examination.',
+        content: 'To ask a patient "Where does it hurt?", you can say just that. This is a fundamental question in any medical examination.',
+      },
+       {
+        type: 'mcq',
+        content: 'What is a common way to ask about pain intensity?',
+        options: ['"Is it big or small?"', '"On a scale of 1 to 10, how bad is the pain?"', '"Does it feel good?"', '"Is the pain new?"'],
+        answer: '"On a scale of 1 to 10, how bad is the pain?"',
       },
     ],
   },
    {
-    id: 'spanish-102',
+    id: 'english-102',
     track: 'general',
     level: 'A2',
     title: 'Ordering Food',
-    description: 'Learn how to order food and drinks at a restaurant in Spanish.',
+    description: 'Learn how to order food and drinks at a restaurant in English.',
     chunks: [
       {
         type: 'text',
-        content: 'To order, you can say "Quisiera..." which means "I would like...". For example, "Quisiera un café, por favor."',
+        content: 'To order, you can say "I would like..." or "Can I have...". For example, "I would like a coffee, please."',
       },
        {
         type: 'mcq',
-        content: 'What does "La cuenta, por favor" mean?',
-        options: ['Another beer, please', 'The check, please', 'Where is the bathroom?', 'I would like to order'],
-        answer: 'The check, please',
+        content: 'What does "The check, please" mean?',
+        options: ['Another beer, please', 'I want to pay the bill', 'Where is the bathroom?', 'I would like to order'],
+        answer: 'I want to pay the bill',
       },
     ],
   },
@@ -91,28 +97,28 @@ export const mockLessons: Lesson[] = [
 
 export const mockCulturalCapsules: CulturalCapsule[] = [
   {
-    id: 'japan-tea',
-    title: 'The Japanese Tea Ceremony',
-    region: 'Japan',
-    shortText: 'Discover the art and philosophy behind Chanoyu, the traditional Japanese tea ceremony.',
+    id: 'uk-tea',
+    title: 'The British Tea Culture',
+    region: 'United Kingdom',
+    shortText: 'Discover the importance of tea and its associated rituals in British daily life.',
     mediaUrl: 'https://picsum.photos/seed/101/600/400',
-    imageHint: 'japanese tea'
+    imageHint: 'british tea'
   },
   {
-    id: 'italian-pasta',
-    title: 'The Heart of Italian Cuisine',
-    region: 'Italy',
-    shortText: 'Explore the regional diversity and cultural significance of pasta in Italy.',
+    id: 'usa-bbq',
+    title: 'The Heart of American BBQ',
+    region: 'USA',
+    shortText: 'Explore the regional diversity and cultural significance of barbecue in the United States.',
     mediaUrl: 'https://picsum.photos/seed/102/600/400',
-    imageHint: 'making pasta'
+    imageHint: 'american barbecue'
   },
   {
-    id: 'brazil-carnival',
-    title: 'Carnival in Brazil',
-    region: 'Brazil',
-    shortText: 'Experience the vibrant music, dazzling parades, and infectious energy of Brazilian Carnival.',
+    id: 'aus-beach-life',
+    title: 'Australian Beach Culture',
+    region: 'Australia',
+    shortText: 'Experience the vibrant, sun-soaked lifestyle of Australia\'s famous beaches.',
     mediaUrl: 'https://picsum.photos/seed/103/600/400',
-    imageHint: 'brazil carnival'
+    imageHint: 'australian beach'
   },
 ];
 
@@ -120,8 +126,8 @@ export const mockCvProfile: CvProfile = {
   uid: 'user123',
   fullName: 'Alex Doe',
   headline: 'Aspiring Marketing Professional with a passion for digital strategies.',
-  summary: 'A recent marketing graduate with hands-on experience in social media management and content creation. Eager to apply academic knowledge and creative skills to a dynamic marketing team. Fluent in English and Spanish (B2).',
-  skills: ['Social Media Marketing', 'Content Creation', 'SEO Basics', 'Google Analytics', 'Spanish (B2)'],
+  summary: 'A recent marketing graduate with hands-on experience in social media management and content creation. Eager to apply academic knowledge and creative skills to a dynamic marketing team. Fluent in English.',
+  skills: ['Social Media Marketing', 'Content Creation', 'SEO Basics', 'Google Analytics', 'Professional Communication'],
   education: ['B.S. in Marketing, University of Example (2020-2024)'],
   experience: ['Marketing Intern, Tech Solutions Inc. (Summer 2023)'],
   updatedAt: new Date(),
@@ -131,7 +137,7 @@ export const mockProgress: Progress[] = [
     {
         id: 'progress1',
         uid: 'user123',
-        lessonId: 'spanish-101',
+        lessonId: 'english-101',
         completed: true,
         score: 95,
         updatedAt: new Date('2023-10-01T10:00:00Z'),

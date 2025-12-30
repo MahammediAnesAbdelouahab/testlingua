@@ -5,7 +5,7 @@ import { CheckCircle, Briefcase } from "lucide-react";
 
 const careerTasks = [
     { title: "Complete Business English Track", completed: true },
-    { title: "Reach C1 Level in Spanish", completed: false },
+    { title: "Improve your professional vocabulary", completed: false },
     { title: "Build and save your CV profile", completed: true },
     { title: "Earn a course certificate", completed: false },
 ];
