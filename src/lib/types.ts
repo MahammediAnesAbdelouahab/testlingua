@@ -1,3 +1,4 @@
+
 export type WeeklyMission = {
   weekId: string;
   lessonsTarget: number;
@@ -139,7 +140,7 @@ export type Certificate = {
 };
 
 export type PlacementTestQuestion = {
-  level: "A1" | "A2" | "B1" | "B2" | "C1";
+  level: "A1" | "A2" "B1" | "B2" | "C1";
   question: string;
   options: string[];
   answer: string;
