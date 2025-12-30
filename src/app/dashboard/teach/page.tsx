@@ -1,23 +1,114 @@
-import { GraduationCap } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+'use client';
 
-export default function TeachPage() {
+import Link from "next/link";
+import { GraduationCap, LayoutGrid, Lightbulb, Users, BarChart3, Lock } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { mockUser } from '@/lib/data';
+import { Button } from "@/components/ui/button";
+
+function TeacherDashboard() {
   return (
-    <div className="flex flex-1 items-center justify-center">
-      <Card className="w-full max-w-lg text-center">
-        <CardHeader>
-          <div className="mx-auto bg-primary text-primary-foreground rounded-full h-16 w-16 flex items-center justify-center mb-4">
-            <GraduationCap className="h-8 w-8" />
-          </div>
-          <CardTitle className="font-headline text-3xl">Teacher Suite</CardTitle>
-          <CardDescription className="text-lg">Coming Soon!</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            We are building a dedicated space for teachers to create lessons, manage students, and share their expertise. Stay tuned for updates!
-          </p>
-        </CardContent>
-      </Card>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-3xl font-bold font-headline">Teacher Suite</h1>
+        <p className="text-muted-foreground">Tools to create lessons, engage students, and track performance.</p>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline text-xl">My Lessons</CardTitle>
+                <CardDescription>3 lessons created</CardDescription>
+            </CardHeader>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline text-xl">Class Sessions</CardTitle>
+                <CardDescription>5 sessions hosted</CardDescription>
+            </CardHeader>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline text-xl">Active Sessions</CardTitle>
+                <CardDescription>1 session currently open</CardDescription>
+            </CardHeader>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline text-xl">Total Students</CardTitle>
+                <CardDescription>28 unique students</CardDescription>
+            </CardHeader>
+        </Card>
+      </div>
+
+       <div className="grid gap-6 md:grid-cols-2">
+           <Card className="flex flex-col">
+                <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2"><LayoutGrid/> Lesson Designer</CardTitle>
+                    <CardDescription>Create and manage your custom English lessons for specific learning objectives.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow flex items-end">
+                    <Button disabled>Coming Soon</Button>
+                </CardContent>
+            </Card>
+            <Card className="flex flex-col">
+                <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2"><Lightbulb/> ESP Assistant</CardTitle>
+                    <CardDescription>Use templates for Business, Medical, and other English for Specific Purposes (ESP) content.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow flex items-end">
+                     <Button disabled variant="secondary">View Templates</Button>
+                </CardContent>
+            </Card>
+            <Card className="flex flex-col">
+                <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2"><Users/> Classroom Live Mode</CardTitle>
+                    <CardDescription>Host interactive sessions with your students using a unique join code.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow flex items-end">
+                    <Button disabled>Start a Session</Button>
+                </CardContent>
+            </Card>
+            <Card className="flex flex-col">
+                <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2"><BarChart3/> Student Performance</CardTitle>
+                    <CardDescription>Track student engagement and progress during your live sessions.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow flex items-end">
+                     <Button disabled variant="secondary">View Analytics</Button>
+                </CardContent>
+            </Card>
+       </div>
     </div>
   );
+}
+
+function AccessDenied() {
+    return (
+        <div className="flex flex-1 items-center justify-center p-4">
+            <Card className="w-full max-w-lg text-center">
+                <CardHeader>
+                    <div className="mx-auto bg-destructive text-destructive-foreground rounded-full h-16 w-16 flex items-center justify-center mb-4">
+                        <Lock className="h-8 w-8" />
+                    </div>
+                    <CardTitle className="font-headline text-3xl">Teacher Access Required</CardTitle>
+                    <CardDescription className="text-lg">This feature is exclusively for teachers.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <p className="text-muted-foreground">
+                        The Teacher Suite provides tools for creating lessons and managing students. If you are an educator and would like access, please contact our support team to upgrade your account.
+                    </p>
+                    <Button asChild>
+                        <Link href="/dashboard">Back to Dashboard</Link>
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+    );
+}
+
+export default function TeachPage() {
+  if (mockUser.role === 'teacher') {
+    return <TeacherDashboard />;
+  }
+  return <AccessDenied />;
 }
