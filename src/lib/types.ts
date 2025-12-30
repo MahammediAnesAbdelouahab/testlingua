@@ -10,6 +10,7 @@ export type User = {
   pastActivity: string;
   cefrLevel?: "A1" | "A2" | "B1" | "B2" | "C1";
   lastCompletionAt?: Date;
+  wantsXrUpdates?: boolean;
 };
 
 export type LessonChunk = {
@@ -43,9 +44,20 @@ export type CulturalCapsule = {
   title: string;
   region: string;
   shortText: string;
+  longText: string;
+  tags: string[];
   mediaUrl: string;
   imageHint: string;
 };
+
+export type CultureProgress = {
+  uid: string;
+  capsuleId: string;
+  status: 'saved' | 'completed';
+  reflection?: string;
+  updatedAt: Date;
+};
+
 
 export type CvProfile = {
   uid: string;

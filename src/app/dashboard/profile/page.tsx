@@ -4,17 +4,28 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
 import { mockLessons, mockProgress, mockUser } from "@/lib/data";
 import { CheckCircle, Edit, Shield, Target } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
+  const { toast } = useToast();
 
   const getLessonTitle = (lessonId: string) => {
     return mockLessons.find(l => l.id === lessonId)?.title || "Unknown Lesson";
   }
+
+  const handleXrToggle = (checked: boolean) => {
+    mockUser.wantsXrUpdates = checked;
+    toast({
+      title: "Preference Updated",
+      description: `You will ${checked ? 'now' : 'no longer'} receive updates about XR features.`,
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -58,6 +69,26 @@ export default function ProfilePage() {
                           {mockUser.cefrLevel ? "Retake Test" : "Take Test"}
                        </Link>
                     </Button>
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline">Notifications</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between rounded-lg border p-3">
+                        <div className="space-y-0.5">
+                            <Label htmlFor="xr-updates">XR Updates</Label>
+                            <p className="text-xs text-muted-foreground">
+                                Get notified about new XR/VR features.
+                            </p>
+                        </div>
+                        <Switch
+                            id="xr-updates"
+                            defaultChecked={mockUser.wantsXrUpdates}
+                            onCheckedChange={handleXrToggle}
+                        />
+                    </div>
                 </CardContent>
             </Card>
         </div>

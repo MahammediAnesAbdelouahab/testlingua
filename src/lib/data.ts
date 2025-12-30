@@ -1,4 +1,4 @@
-import type { User, Lesson, CulturalCapsule, CvProfile, Progress, PlacementTestQuestion } from './types';
+import type { User, Lesson, CvProfile, Progress, PlacementTestQuestion } from './types';
 
 export const mockUser: User = {
   uid: 'user123',
@@ -10,8 +10,9 @@ export const mockUser: User = {
   createdAt: new Date('2023-01-15T09:00:00Z'),
   learningGoals: "To improve my English for career advancement.",
   pastActivity: "Completed several business English lessons, focusing on vocabulary and formal communication.",
-  cefrLevel: undefined,
-  lastCompletionAt: new Date('2023-10-05T14:30:00Z'),
+  cefrLevel: 'B1',
+  lastCompletionAt: new Date('2024-07-22T14:30:00Z'), // Yesterday for streak logic
+  wantsXrUpdates: false,
 };
 
 export const mockLessons: Lesson[] = [
@@ -90,7 +91,7 @@ export const mockLessons: Lesson[] = [
         { type: 'text', content: 'In engineering, precision is key. Adjectives like "approximate" should be replaced with specific measurements and tolerances.' },
         { type: 'mcq', content: 'Which statement is more precise for a technical document?', options: ['The beam is very long.', 'The beam is about 10 meters long.', 'The beam length is 10.0m ± 0.05m.', 'The beam is not short.'], answer: 'The beam length is 10.0m ± 0.05m.', explanation: 'Including a tolerance (± 0.05m) provides the most precise engineering specification.' },
         { type: 'text', content: 'Use the active voice for instructions (e.g., "Connect the red wire to terminal A") and the passive voice for descriptions of processes (e.g., "The sample was heated to 100°C").' },
-        { type: 'mcq', content: 'Which sentence is in the active voice?', options: ['The button was pressed.', 'The circuit is completed by the switch.', 'The operator presses the button.', 'A signal is sent to the controller.'], answer: 'The operator presses thebutton.', explanation: 'In the active voice, the subject ("The operator") performs the action ("presses").' },
+        { type: 'mcq', content: 'Which sentence is in the active voice?', options: ['The button was pressed.', 'The circuit is completed by the switch.', 'The operator presses the button.', 'A signal is sent to the controller.'], answer: 'The operator presses the button.', explanation: 'In the active voice, the subject ("The operator") performs the action ("presses").' },
         { type: 'text', content: 'Common verbs in technical writing include "to specify," "to require," "to conform," and "to verify."' },
         { type: 'mcq', content: 'The design must ______ to the safety standards.', options: ['conform', 'confirm', 'confront', 'confine'], answer: 'conform', explanation: '"Conform to" means to comply with rules, standards, or laws.' },
     ],
@@ -104,39 +105,12 @@ export const mockLessons: Lesson[] = [
     description: 'Learn the basics of writing effective headlines for news articles.',
     chunks: [
         { type: 'text', content: 'News headlines use the present tense to create a sense of immediacy, even if the event happened in the past.' },
-        { type:- 'mcq', content: 'An earthquake happened yesterday. What is the best headline tense?', options: ['Earthquake Struck City', 'Earthquake Strikes City', 'Earthquake Will Strike City', 'City Was Struck By Earthquake'], answer: 'Earthquake Strikes City', explanation: 'Headlines use the simple present tense for recent past events to make them sound more current.' },
+        { type: 'mcq', content: 'An earthquake happened yesterday. What is the best headline tense?', options: ['Earthquake Struck City', 'Earthquake Strikes City', 'Earthquake Will Strike City', 'City Was Struck By Earthquake'], answer: 'Earthquake Strikes City', explanation: 'Headlines use the simple present tense for recent past events to make them sound more current.' },
         { type: 'text', content: 'Headlines often omit articles like "a," "an," and "the" to save space and be more punchy.' },
         { type: 'mcq', content: 'Which headline is written in the correct "headlinese" style?', options: ['A Man Wins the Lottery', 'The President Gives a Speech', 'Police Arrest Suspect in Robbery', 'The Cat Was Rescued from a Tree'], answer: 'Police Arrest Suspect in Robbery', explanation: 'This headline correctly omits the article "a" and uses the present tense.' },
         { type: 'text', content: 'Using strong, active verbs makes headlines more engaging.' },
         { type: 'mcq', content: 'Which verb is stronger for a headline about a company\'s profits?', options: ['Profits Go Up', 'Profits Are Higher', 'Profits Increase', 'Profits Soar'], answer: 'Profits Soar', explanation: '"Soar" is a vivid, powerful verb that implies a dramatic increase.' },
     ],
-  },
-];
-
-export const mockCulturalCapsules: CulturalCapsule[] = [
-  {
-    id: 'uk-tea',
-    title: 'The British Tea Culture',
-    region: 'United Kingdom',
-    shortText: 'Discover the importance of tea and its associated rituals in British daily life.',
-    mediaUrl: 'https://picsum.photos/seed/101/600/400',
-    imageHint: 'british tea'
-  },
-  {
-    id: 'usa-bbq',
-    title: 'The Heart of American BBQ',
-    region: 'USA',
-    shortText: 'Explore the regional diversity and cultural significance of barbecue in the United States.',
-    mediaUrl: 'https://picsum.photos/seed/102/600/400',
-    imageHint: 'american barbecue'
-  },
-  {
-    id: 'aus-beach-life',
-    title: 'Australian Beach Culture',
-    region: 'Australia',
-    shortText: 'Experience the vibrant, sun-soaked lifestyle of Australia\'s famous beaches.',
-    mediaUrl: 'https://picsum.photos/seed/103/600/400',
-    imageHint: 'australian beach'
   },
 ];
 
@@ -183,12 +157,6 @@ export const placementTestQuestions: PlacementTestQuestion[] = [
     question: 'I ___ from Canada.',
     options: ['is', 'are', 'am', 'be'],
     answer: 'am',
-  },
-  {
-    level: 'A1',
-    question: '___ is your favorite color?',
-    options: ['Who', 'What', 'Where', 'When'],
-    answer: 'What',
   },
   // A2
   {
@@ -241,24 +209,12 @@ export const placementTestQuestions: PlacementTestQuestion[] = [
     options: ['to make', 'making', 'to have made', 'made'],
     answer: 'making',
   },
-  {
-    level: 'B2',
-    question: '___ of the bad weather, the flight was cancelled.',
-    options: ['Because', 'Despite', 'In spite', 'Due to'],
-    answer: 'Due to',
-  },
    // C1
   {
     level: 'C1',
     question: 'Not until I saw him with my own eyes ___ that he was safe.',
     options: ['I believed', 'did I believe', 'I did believe', 'I believe'],
     answer: 'did I believe',
-  },
-  {
-    level: 'C1',
-    question: 'The company\'s failure was ___ to a lack of innovation.',
-    options: ['resulted', 'caused', 'attributed', 'blamed'],
-    answer: 'attributed',
   },
   {
     level: 'C1',
