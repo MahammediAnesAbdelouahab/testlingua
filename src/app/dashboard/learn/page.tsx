@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowRight, BookCopy, Filter } from 'lucide-react';
-
+import { ArrowRight, BookCopy, Filter, Target, CheckCircle, Lock } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -15,7 +15,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { mockLessons, mockUser } from '@/lib/data';
-import type { Lesson } from '@/lib/types';
 
 const tracks = ['general', 'business', 'medical', 'engineering', 'media'] as const;
 const levels = ['A1', 'A2', 'B1', 'B2', 'C1'] as const;
@@ -51,33 +50,65 @@ export default function LearnPage() {
     (lesson) => selectedTracks.has(lesson.track) && selectedLevels.has(lesson.level)
   );
 
+  const todaysLessons = mockLessons.filter(l => l.level === mockUser.cefrLevel).slice(0,2);
+  const dailyUnlock = mockUser.dailyUnlock;
+
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-3xl font-bold font-headline">Language Lessons</h1>
-        <p className="text-muted-foreground">Choose a track and start learning today.</p>
-      </div>
-
-      {!mockUser.cefrLevel && (
-        <Card className="bg-secondary">
-          <CardHeader>
-            <CardTitle className="font-headline">Find Your Starting Point</CardTitle>
-            <CardDescription>
-              Not sure where to begin? Take our quick placement test to find the right lessons for your level.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild>
-              <Link href="/dashboard/learn/placement-test">
-                Take Placement Test <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
+      <div className="flex items-center justify-between">
+        <div>
+            <h1 className="text-3xl font-bold font-headline">Language Lessons</h1>
+            <p className="text-muted-foreground">Your daily path to fluency.</p>
+        </div>
+        <div className="flex items-center gap-2">
+            <Badge variant="secondary">My Level: {mockUser.cefrLevel || 'N/A'}</Badge>
+            <Button variant="outline" size="sm" asChild>
+                <Link href="/dashboard/learn/placement-test">
+                    <Target className="mr-2 h-4 w-4" />
+                    Retake Test
+                </Link>
             </Button>
-          </CardContent>
-        </Card>
-      )}
+        </div>
+      </div>
+      
+      <Card className="border-primary/50">
+        <CardHeader>
+            <CardTitle className="font-headline">Today&apos;s Daily Path</CardTitle>
+            <CardDescription>
+                {dailyUnlock?.unlocked ? "Complete today's lessons to maintain your streak and unlock tomorrow's content." : "Complete yesterday's review to unlock today's lessons."}
+            </CardDescription>
+        </CardHeader>
+        <CardContent>
+            {dailyUnlock?.unlocked ? (
+                 <div className="space-y-4">
+                    {todaysLessons.map(lesson => (
+                        <Card key={lesson.id} className="bg-background">
+                            <CardHeader>
+                                <CardTitle className="text-lg">{lesson.title}</CardTitle>
+                                <CardDescription>{lesson.description}</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <Button asChild>
+                                    <Link href={`/dashboard/learn/${lesson.id}`}>Start <ArrowRight className="ml-2 h-4 w-4"/></Link>
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    ))}
+                 </div>
+            ) : (
+                <div className="flex flex-col items-center justify-center p-6 bg-muted rounded-lg text-center">
+                    <Lock className="h-12 w-12 text-destructive mb-4" />
+                    <h3 className="text-xl font-semibold">Content Locked</h3>
+                    <p className="text-muted-foreground mb-4">You need to score {dailyUnlock?.requiredScore}% or higher on yesterday's review to unlock new lessons.</p>
+                    <Button>Review Yesterday's Lessons</Button>
+                </div>
+            )}
+        </CardContent>
+      </Card>
 
-      <div className="flex items-center gap-4">
-        <h2 className="text-2xl font-semibold font-headline">All Lessons</h2>
+
+      <div className="flex items-center gap-4 pt-6">
+        <h2 className="text-2xl font-semibold font-headline">Lesson Library</h2>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline">

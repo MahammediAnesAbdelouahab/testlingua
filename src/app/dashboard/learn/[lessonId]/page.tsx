@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { notFound, useParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, CheckCircle, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -10,6 +10,43 @@ import { mockLessons, mockUser } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useToast } from '@/hooks/use-toast';
+
+function PronunciationChunk({ referenceText }: { referenceText: string }) {
+    const [isRecording, setIsRecording] = useState(false);
+    const { toast } = useToast();
+
+    const handleRecord = () => {
+        setIsRecording(!isRecording);
+        if (!isRecording) {
+            // In a real app, you would start recording audio here.
+            toast({ title: "Recording Started", description: "Speak into your microphone now." });
+        } else {
+            // In a real app, you would stop recording and send to Speech-to-Text API.
+            toast({ title: "Recording Stopped", description: "Analyzing your pronunciation..." });
+            // Simulate API call and result
+            setTimeout(() => {
+                toast({ title: "Good job!", description: "Pronunciation score: 85%" });
+            }, 2000);
+        }
+    };
+
+    return (
+        <div className="flex flex-col items-center gap-4 text-center">
+            <p className="text-lg text-muted-foreground">Practice your pronunciation:</p>
+            <p className="text-2xl font-semibold font-headline">"{referenceText}"</p>
+            <Button
+                size="icon"
+                className={cn("h-20 w-20 rounded-full", isRecording && "bg-red-500 hover:bg-red-600")}
+                onClick={handleRecord}
+            >
+                <Mic className="h-10 w-10" />
+            </Button>
+            <p className="text-sm text-muted-foreground">{isRecording ? "Tap to stop recording" : "Tap to start recording"}</p>
+        </div>
+    )
+}
+
 
 export default function LessonPage() {
   const params = useParams();
@@ -139,11 +176,13 @@ export default function LessonPage() {
               {`Step ${currentChunkIndex + 1} of ${lesson.chunks.length}`}
             </CardDescription>
           </CardHeader>
-          <CardContent className="min-h-[250px]">
+          <CardContent className="min-h-[250px] flex items-center justify-center">
             {chunk.type === 'text' && <p className="text-lg leading-relaxed">{chunk.content}</p>}
+            
+            {chunk.type === 'pronunciation' && chunk.referenceText && <PronunciationChunk referenceText={chunk.referenceText} />}
 
             {chunk.type === 'mcq' && (
-              <div>
+              <div className="w-full">
                 <p className="text-lg mb-4">{chunk.content}</p>
                 <div className="grid grid-cols-1 gap-2">
                   {chunk.options?.map((option, index) => {

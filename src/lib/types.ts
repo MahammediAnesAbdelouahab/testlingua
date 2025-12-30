@@ -7,6 +7,13 @@ export type WeeklyMission = {
   claimed: boolean;
 };
 
+export type DailyUnlock = {
+    date: string; // "YYYY-MM-DD"
+    unlocked: boolean;
+    requiredScore: number;
+    lastScore: number;
+}
+
 export type User = {
   uid: string;
   displayName: string;
@@ -26,14 +33,24 @@ export type User = {
   dailyGoalMinutes: number;
   todayProgressMinutes: number;
   mood: "Positive" | "Neutral" | "Struggling";
+  dailyUnlock?: DailyUnlock;
 };
 
+export type PronunciationChunk = {
+  type: "pronunciation";
+  referenceText: string;
+  hints?: string[];
+  sttLanguageCode?: string;
+};
+
+
 export type LessonChunk = {
-  type: "text" | "mcq";
-  content: string;
+  type: "text" | "mcq" | "pronunciation";
+  content?: string;
   options?: string[];
   answer?: string;
   explanation?: string;
+  referenceText?: string;
 };
 
 export type Lesson = {
@@ -43,6 +60,15 @@ export type Lesson = {
   level: "A1" | "A2" | "B1" | "B2" | "C1";
   chunks: LessonChunk[];
   description: string;
+};
+
+export type MicroLesson = {
+  id: string;
+  cefrLevel: "A1" | "A2" | "B1" | "B2" | "C1";
+  date: string; // "YYYY-MM-DD"
+  title: string;
+  estimatedMinutes: number;
+  chunks: (LessonChunk | PronunciationChunk)[];
 };
 
 export type Progress = {
