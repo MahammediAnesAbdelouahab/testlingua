@@ -1,3 +1,6 @@
+
+'use client';
+
 import Link from "next/link"
 import {
   BookOpen,
@@ -14,13 +17,6 @@ import {
 
 import { Button } from "@/components/ui/button"
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -28,11 +24,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet"
 import { AppSidebar } from "@/components/app-sidebar"
 import { LinguaSphereLogo } from "@/components/icons"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { mockUser } from "@/lib/data"
+import { useState } from "react";
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -50,46 +47,50 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   return (
-    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-      <AppSidebar />
+    <div className="grid min-h-screen w-full md:grid-cols-[auto_1fr]">
+      <AppSidebar className="hidden md:block" />
+       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+        <SheetContent side="left" className="flex flex-col w-full max-w-[280px] sm:max-w-[280px]">
+          <AppSidebar onLinkClick={() => setSidebarOpen(false)} />
+        </SheetContent>
+      </Sheet>
       <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 md:hidden">
+        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
           <Sheet>
             <SheetTrigger asChild>
               <Button
                 variant="outline"
                 size="icon"
-                className="shrink-0"
+                className="shrink-0 md:hidden"
               >
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col">
-              <nav className="grid gap-2 text-lg font-medium">
-                <Link
-                  href="#"
-                  className="flex items-center gap-2 text-lg font-semibold mb-4"
-                >
-                  <LinguaSphereLogo className="h-6 w-6" />
-                  <span className="sr-only">LinguaSphere</span>
-                </Link>
-                {navItems.map(({ href, icon: Icon, label }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
-                  >
-                    <Icon className="h-5 w-5" />
-                    {label}
-                  </Link>
-                ))}
-              </nav>
+              <AppSidebar onLinkClick={() => {
+                const trigger = document.querySelector<HTMLButtonElement>('button[data-state="open"]');
+                trigger?.click();
+              }} />
             </SheetContent>
           </Sheet>
+
+           <Button
+              variant="outline"
+              size="icon"
+              className="shrink-0 hidden md:flex"
+              onClick={() => setSidebarOpen(true)}
+            >
+              <Menu className="h-5 w-5" />
+              <span className="sr-only">Toggle navigation menu</span>
+            </Button>
+
+
            <div className="w-full flex-1">
-             <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
+             <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold ml-4">
                 <LinguaSphereLogo className="h-6 w-6" />
                 <span className="">LinguaSphere</span>
               </Link>
