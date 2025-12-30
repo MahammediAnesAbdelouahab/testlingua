@@ -8,6 +8,8 @@ export type User = {
   createdAt: Date;
   learningGoals: string;
   pastActivity: string;
+  cefrLevel?: "A1" | "A2" | "B1" | "B2" | "C1";
+  lastCompletionAt?: Date;
 };
 
 export type LessonChunk = {
@@ -15,6 +17,7 @@ export type LessonChunk = {
   content: string;
   options?: string[];
   answer?: string;
+  explanation?: string;
 };
 
 export type Lesson = {
@@ -61,4 +64,11 @@ export type Certificate = {
   title: string;
   issuedAt: Date;
   verificationCode: string;
+};
+
+export type PlacementTestQuestion = {
+  level: "A1" | "A2" | "B1" | "B2" | "C1";
+  question: string;
+  options: string[];
+  answer: string;
 };

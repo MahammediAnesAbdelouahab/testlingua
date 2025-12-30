@@ -6,9 +6,10 @@ import { ArrowLeft, ArrowRight, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { mockLessons } from '@/lib/data';
+import { mockLessons, mockUser } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function LessonPage() {
   const params = useParams();
@@ -19,6 +20,8 @@ export default function LessonPage() {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [score, setScore] = useState(0);
+  const [hasRetried, setHasRetried] = useState(false);
+  const [lessonCompleted, setLessonCompleted] = useState(false);
 
   if (!lesson) {
     notFound();
@@ -31,10 +34,50 @@ export default function LessonPage() {
   const handleNext = () => {
     setSelectedOption(null);
     setIsCorrect(null);
-    if (!isLastChunk) {
+    setHasRetried(false);
+
+    if (isLastChunk) {
+        setLessonCompleted(true);
+        // Simulate updating user stats
+        const mcqChunks = lesson.chunks.filter(c => c.type === 'mcq').length;
+        const finalScore = mcqChunks > 0 ? (score / mcqChunks) * 100 : 100;
+        
+        console.log("Lesson Complete!");
+        console.log(`Final Score: ${finalScore.toFixed(0)}%`);
+
+        // Update XP
+        const xpGained = 10 + (score * 2);
+        mockUser.xp += xpGained;
+        console.log(`XP Gained: ${xpGained}. New Total XP: ${mockUser.xp}`);
+
+        // Update Streak
+        const today = new Date();
+        const lastCompletion = mockUser.lastCompletionAt ? new Date(mockUser.lastCompletionAt) : null;
+        if (lastCompletion) {
+            const yesterday = new Date();
+            yesterday.setDate(today.getDate() - 1);
+            if (lastCompletion.toDateString() === yesterday.toDateString()) {
+                mockUser.streak += 1;
+                console.log(`Streak extended to ${mockUser.streak} days!`);
+            } else if (lastCompletion.toDateString() !== today.toDateString()) {
+                mockUser.streak = 1;
+                console.log("Streak reset to 1 day.");
+            }
+        } else {
+            mockUser.streak = 1;
+        }
+        mockUser.lastCompletionAt = today;
+
+    } else {
       setCurrentChunkIndex(currentChunkIndex + 1);
     }
   };
+  
+  const handleRetry = () => {
+    setSelectedOption(null);
+    setIsCorrect(null);
+    setHasRetried(true);
+  }
 
   const handleOptionSelect = (option: string) => {
     if (selectedOption) return; // Prevent changing answer
@@ -46,20 +89,24 @@ export default function LessonPage() {
       setScore(score + 1);
     }
   };
+  
+  const canRetry = isCorrect === false && !hasRetried;
 
-  if (isLastChunk && selectedOption) {
+  if (lessonCompleted) {
+     const mcqCount = lesson.chunks.filter(c => c.type === 'mcq').length;
+     const finalScore = mcqCount > 0 ? (score / mcqCount * 100).toFixed(0) : 100;
      return (
         <div className="flex flex-col items-center justify-center h-full text-center p-4">
             <Card className="w-full max-w-md">
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">Lesson Complete!</CardTitle>
-                    <CardDescription>You did a great job.</CardDescription>
+                    <CardDescription>You earned {10 + (score * 2)} XP.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
                     <p className="text-lg">You have completed the "{lesson.title}" lesson.</p>
                     <p className="text-muted-foreground mt-2">
-                        You scored {score} out of {lesson.chunks.filter(c => c.type === 'mcq').length}.
+                        You scored {score} out of {mcqCount} MCQs correct ({finalScore}%).
                     </p>
                 </CardContent>
                 <CardFooter>
@@ -92,7 +139,7 @@ export default function LessonPage() {
               {`Step ${currentChunkIndex + 1} of ${lesson.chunks.length}`}
             </CardDescription>
           </CardHeader>
-          <CardContent className="min-h-[200px]">
+          <CardContent className="min-h-[250px]">
             {chunk.type === 'text' && <p className="text-lg leading-relaxed">{chunk.content}</p>}
 
             {chunk.type === 'mcq' && (
@@ -110,28 +157,47 @@ export default function LessonPage() {
                         variant="outline"
                         size="lg"
                         className={cn(
-                          'justify-start h-auto py-3',
-                          showCorrect && 'bg-green-100 border-green-500 text-green-800 hover:bg-green-200',
-                          showIncorrect && 'bg-red-100 border-red-500 text-red-800 hover:bg-red-200'
+                          'justify-start h-auto py-3 text-left',
+                          showCorrect && 'border-green-500 bg-green-100 text-green-800 hover:bg-green-200',
+                          showIncorrect && 'border-red-500 bg-red-100 text-red-800 hover:bg-red-200'
                         )}
                         onClick={() => handleOptionSelect(option)}
                         disabled={selectedOption !== null}
                       >
-                         <span className="flex-grow text-left">{option}</span>
+                         <span className="flex-grow">{option}</span>
                          {showCorrect && <CheckCircle className="h-5 w-5 ml-2" />}
                          {showIncorrect && <XCircle className="h-5 w-5 ml-2" />}
                       </Button>
                     );
                   })}
                 </div>
+                { isCorrect === true && chunk.explanation && (
+                    <Alert className="mt-4 border-green-500 bg-green-50 text-green-900">
+                        <CheckCircle className="h-4 w-4 !text-green-500" />
+                        <AlertTitle>Well done!</AlertTitle>
+                        <AlertDescription>{chunk.explanation}</AlertDescription>
+                    </Alert>
+                )}
+                { isCorrect === false && chunk.explanation && (
+                    <Alert variant="destructive" className="mt-4">
+                        <XCircle className="h-4 w-4" />
+                        <AlertTitle>Not quite. The correct answer is: {chunk.answer}</AlertTitle>
+                        <AlertDescription>{chunk.explanation}</AlertDescription>
+                    </Alert>
+                )}
               </div>
             )}
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex-col sm:flex-row gap-2">
+            {canRetry && (
+                <Button variant="secondary" onClick={handleRetry} className="w-full sm:w-auto">
+                    Retry
+                </Button>
+            )}
             <Button
-              className="w-full"
+              className="w-full sm:flex-1"
               onClick={handleNext}
-              disabled={chunk.type === 'mcq' && selectedOption === null}
+              disabled={chunk.type === 'mcq' && (selectedOption === null || canRetry)}
             >
               {isLastChunk ? 'Finish Lesson' : 'Next'} <ArrowRight className="ml-2 h-4 w-4" />
             </Button>

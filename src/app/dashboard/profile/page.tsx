@@ -1,10 +1,14 @@
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { mockLessons, mockProgress, mockUser } from "@/lib/data";
-import { CheckCircle, Edit, Shield } from "lucide-react";
+import { CheckCircle, Edit, Shield, Target } from "lucide-react";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 
 export default function ProfilePage() {
 
@@ -31,6 +35,9 @@ export default function ProfilePage() {
               </Avatar>
               <h2 className="text-xl font-semibold">{mockUser.displayName}</h2>
               <p className="text-muted-foreground">{mockUser.email}</p>
+              {mockUser.cefrLevel && (
+                <Badge variant="secondary" className="mt-2">CEFR Level: {mockUser.cefrLevel}</Badge>
+              )}
               <p className="text-sm text-muted-foreground mt-2">Joined on {mockUser.createdAt.toLocaleDateString()}</p>
               <Button variant="outline" size="sm" className="mt-4">
                 <Edit className="mr-2 h-4 w-4" /> Edit Profile
@@ -39,17 +46,17 @@ export default function ProfilePage() {
           </Card>
            <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline">Security</CardTitle>
-                    <CardDescription>Manage your security settings.</CardDescription>
+                    <CardTitle className="font-headline">Placement Test</CardTitle>
+                    <CardDescription>
+                      {mockUser.cefrLevel ? "You can retake the test to re-evaluate your level." : "Take a test to determine your language level."}
+                    </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
-                        <span className="font-medium">Two-Factor Auth</span>
-                        <Switch id="2fa-switch" />
-                    </div>
-                     <Button variant="outline" className="w-full">
-                        <Shield className="mr-2 h-4 w-4" />
-                        Change Password
+                <CardContent>
+                     <Button asChild variant="outline" className="w-full">
+                       <Link href="/dashboard/learn/placement-test">
+                          <Target className="mr-2 h-4 w-4" />
+                          {mockUser.cefrLevel ? "Retake Test" : "Take Test"}
+                       </Link>
                     </Button>
                 </CardContent>
             </Card>
