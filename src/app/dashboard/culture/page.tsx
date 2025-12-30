@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { mockCulturalCapsules, mockCultureProgress } from '@/lib/culture-data';
 import type { CulturalCapsule } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { ArrowRight, Search, VrHeadset } from 'lucide-react';
+import { ArrowRight, Search, Headset } from 'lucide-react';
 
 const regions = ['All', 'UK', 'USA', 'Australia', 'Canada', 'Global'] as const;
 type Region = typeof regions[number];
@@ -52,7 +52,7 @@ export default function CulturePage() {
           </Card>
           <Card className="flex flex-col justify-between">
               <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2"><VrHeadset/> XR Culture Mode</CardTitle>
+                <CardTitle className="font-headline flex items-center gap-2"><Headset/> XR Culture Mode</CardTitle>
                 <CardDescription>Step into immersive virtual reality cultural scenarios. Coming soon!</CardDescription>
               </CardHeader>
                <CardContent>

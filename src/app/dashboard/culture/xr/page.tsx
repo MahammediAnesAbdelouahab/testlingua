@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { mockUser } from '@/lib/data';
-import { VrHeadset } from 'lucide-react';
+import { Headset } from 'lucide-react';
 import Link from 'next/link';
 
 export default function XRPlaceholderPage() {
@@ -29,7 +29,7 @@ export default function XRPlaceholderPage() {
       <Card className="w-full max-w-2xl text-center">
         <CardHeader>
           <div className="mx-auto bg-primary text-primary-foreground rounded-full h-20 w-20 flex items-center justify-center mb-4">
-            <VrHeadset className="h-10 w-10" />
+            <Headset className="h-10 w-10" />
           </div>
           <CardTitle className="font-headline text-3xl">XR Culture Mode</CardTitle>
           <CardDescription className="text-lg text-primary">Coming Soon!</CardDescription>
