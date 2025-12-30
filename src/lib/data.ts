@@ -5,7 +5,7 @@ export let mockUser: User = {
   uid: 'user123',
   displayName: 'Alex',
   email: 'alex@example.com',
-  role: 'teacher',
+  role: 'student',
   xp: 1450,
   stars: 8,
   streak: 12,
