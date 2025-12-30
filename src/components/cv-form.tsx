@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray, type Control, type UseFormRegister } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -42,6 +42,51 @@ const cvProfileSchema = z.object({
 });
 
 type CvProfileFormValues = z.infer<typeof cvProfileSchema>;
+
+// New sub-component to handle nested field array for experience bullets
+function ExperienceField({ control, index, removeExp }: { control: Control<CvProfileFormValues>, index: number, removeExp: (index: number) => void }) {
+  const { fields: bulletFields, append: appendBullet, remove: removeBullet } = useFieldArray({
+    control,
+    name: `experience.${index}.bullets`
+  });
+
+  return (
+    <div className="p-4 border rounded-lg space-y-4 relative">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <FormField control={control} name={`experience.${index}.company`} render={({ field }) => (<FormItem><FormLabel>Company</FormLabel><FormControl><Input {...field} placeholder="Company Name"/></FormControl><FormMessage /></FormItem>)} />
+        <FormField control={control} name={`experience.${index}.role`} render={({ field }) => (<FormItem><FormLabel>Role</FormLabel><FormControl><Input {...field} placeholder="e.g. Software Engineer"/></FormControl><FormMessage /></FormItem>)} />
+        <FormField control={control} name={`experience.${index}.start`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input {...field} placeholder="e.g. Jan 2022"/></FormControl><FormMessage /></FormItem>)} />
+        <FormField control={control} name={`experience.${index}.end`} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input {...field} placeholder="e.g. Present"/></FormControl><FormMessage /></FormItem>)} />
+      </div>
+      <div className="space-y-2">
+        <FormLabel>Key Responsibilities</FormLabel>
+        {bulletFields.map((bulletField, bulletIndex) => (
+          <FormField
+            key={bulletField.id}
+            control={control}
+            name={`experience.${index}.bullets.${bulletIndex}.value`}
+            render={({ field }) => (
+              <FormItem className="flex items-center gap-2">
+                <FormControl>
+                  <Input {...field} placeholder="e.g. Developed a new feature..."/>
+                </FormControl>
+                <Button type="button" variant="ghost" size="icon" onClick={() => removeBullet(bulletIndex)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </FormItem>
+            )}
+          />
+        ))}
+        <Button type="button" variant="outline" size="sm" onClick={() => appendBullet({ value: '' })}>
+          <PlusCircle className="mr-2 h-4 w-4" /> Add Responsibility
+        </Button>
+      </div>
+      <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeExp(index)}>
+        <Trash2 className="h-4 w-4 text-destructive" />
+      </Button>
+    </div>
+  );
+}
 
 export function CvForm() {
   const { toast } = useToast();
@@ -185,45 +230,9 @@ export function CvForm() {
         {/* Experience Section */}
          <div className="space-y-4">
           <h3 className="text-lg font-medium">Experience</h3>
-          {expFields.map((field, index) => {
-             const { fields: bulletFields, append: appendBullet, remove: removeBullet } = useFieldArray({ control: form.control, name: `experience.${index}.bullets` });
-             return (
-                 <div key={field.id} className="p-4 border rounded-lg space-y-4 relative">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <FormField control={form.control} name={`experience.${index}.company`} render={({ field }) => (<FormItem><FormLabel>Company</FormLabel><FormControl><Input {...field} placeholder="Company Name"/></FormControl><FormMessage /></FormItem>)} />
-                        <FormField control={form.control} name={`experience.${index}.role`} render={({ field }) => (<FormItem><FormLabel>Role</FormLabel><FormControl><Input {...field} placeholder="e.g. Software Engineer"/></FormControl><FormMessage /></FormItem>)} />
-                        <FormField control={form.control} name={`experience.${index}.start`} render={({ field }) => (<FormItem><FormLabel>Start Date</FormLabel><FormControl><Input {...field} placeholder="e.g. Jan 2022"/></FormControl><FormMessage /></FormItem>)} />
-                        <FormField control={form.control} name={`experience.${index}.end`} render={({ field }) => (<FormItem><FormLabel>End Date</FormLabel><FormControl><Input {...field} placeholder="e.g. Present"/></FormControl><FormMessage /></FormItem>)} />
-                    </div>
-                    <div className="space-y-2">
-                        <FormLabel>Key Responsibilities</FormLabel>
-                        {bulletFields.map((bulletField, bulletIndex) => (
-                             <FormField
-                                key={bulletField.id}
-                                control={form.control}
-                                name={`experience.${index}.bullets.${bulletIndex}.value`}
-                                render={({ field }) => (
-                                    <FormItem className="flex items-center gap-2">
-                                    <FormControl>
-                                        <Input {...field} placeholder="e.g. Developed a new feature..."/>
-                                    </FormControl>
-                                    <Button type="button" variant="ghost" size="icon" onClick={() => removeBullet(bulletIndex)}>
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                    </FormItem>
-                                )}
-                            />
-                        ))}
-                         <Button type="button" variant="outline" size="sm" onClick={() => appendBullet({ value: '' })}>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add Responsibility
-                        </Button>
-                    </div>
-                    <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2" onClick={() => removeExp(index)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                 </div>
-             )
-          })}
+          {expFields.map((field, index) => (
+            <ExperienceField key={field.id} control={form.control} index={index} removeExp={removeExp} />
+          ))}
           <Button type="button" variant="outline" size="sm" onClick={() => appendExp({ company: '', role: '', start: '', end: '', bullets: [{ value: '' }] })}>
             <PlusCircle className="mr-2 h-4 w-4" /> Add Experience
           </Button>
