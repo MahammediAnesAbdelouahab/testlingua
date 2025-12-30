@@ -24,6 +24,9 @@ export let mockUser: User = {
     claimed: false,
   },
   lastActiveAt: new Date(),
+  dailyGoalMinutes: 35,
+  todayProgressMinutes: 26,
+  mood: 'Positive',
 };
 
 export const mockLeaderboard: Partial<User>[] = [
@@ -158,7 +161,7 @@ export const mockCvProfile: CvProfile = {
   summary: 'A recent marketing graduate with hands-on experience in social media management and content creation. Eager to apply academic knowledge and creative skills to a dynamic marketing team. Fluent in English.',
   skills: [
     { value: 'Social Media Marketing' }, 
-    { value: 'Content Creation' },
+    { value: 'Content Creation' }, 
     { value: 'SEO Basics' }, 
     { value: 'Google Analytics' },
     { value: 'Professional Communication' },

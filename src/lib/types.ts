@@ -23,6 +23,9 @@ export type User = {
   wantsXrUpdates?: boolean;
   weeklyMission: WeeklyMission;
   lastActiveAt: Date;
+  dailyGoalMinutes: number;
+  todayProgressMinutes: number;
+  mood: "Positive" | "Neutral" | "Struggling";
 };
 
 export type LessonChunk = {
