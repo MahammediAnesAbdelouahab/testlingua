@@ -76,7 +76,7 @@ const analyzeSpeechAndProvideFeedbackFlow = ai.defineFlow(
   },
   async input => {
     // Use a model that supports audio input.
-    const {output} = await prompt(input, {model: googleAI.model('gemini-2.5-pro')});
+    const {output} = await prompt(input, { model: 'googleai/gemini-2.5-flash'});
     return output!;
   }
 );

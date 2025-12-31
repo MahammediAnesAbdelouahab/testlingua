@@ -36,7 +36,7 @@ export type User = {
   todayProgressMinutes: number;
   mood: "Positive" | "Neutral" | "Struggling";
   dailyUnlock?: DailyUnlock;
-  currentDayOffset?: number;
+  currentDayOffset: number; // Tracks progression; starts at 0
 };
 
 export type LessonChunk = {
@@ -53,8 +53,9 @@ export type LessonChunk = {
 export type MicroLesson = {
   id: string;
   cefrLevel: "A1" | "A2" | "B1" | "B2" | "C1";
-  dayOffset: number;
-  type: "vocabulary" | "pronunciation" | "comprehension" | "application";
+  dayOffset: number; // e.g., 0 for first day, 1 for second...
+  lessonIndex: 1 | 2 | 3 | 4; // position in the daily set
+  type: "vocabulary" | "pronunciation" | "comprehension" | "application" | "grammar";
   title: string;
   estimatedMinutes: number;
   chunks: LessonChunk[];
@@ -74,13 +75,14 @@ export type DailyPath = {
 export type DailyResult = {
   uid: string;
   date: string; // YYYY-MM-DD
+  quizScore: number;
+  passed: boolean;
   attempts: {
     attemptNumber: number;
     quizScore: number;
     completedAt: Date;
   }[];
   bestScore: number;
-  passed: boolean;
   attemptsRemaining: number;
 };
 

@@ -26,15 +26,15 @@ export let mockUser: User = {
   },
   lastActiveAt: new Date(),
   dailyGoalMinutes: 35,
-  todayProgressMinutes: 26,
+  todayProgressMinutes: 0,
   mood: 'Positive',
   dailyUnlock: {
-    date: "2024-07-23",
+    date: "2024-07-23", // represents yesterday
     unlocked: true,
     requiredScore: 70,
-    lastScore: 85,
+    lastScore: 85, // This implies they passed yesterday
   },
-  currentDayOffset: 0,
+  currentDayOffset: 5,
 };
 
 export const mockLeaderboard: Partial<User>[] = [
@@ -65,60 +65,65 @@ export let mockProgress: Progress[] = [
     {id: 'prog2', uid: 'user123', lessonId: 'b1_d0_app', completed: false, score: 0, updatedAt: new Date() }
 ];
 
-export const mockMicroLessons: MicroLesson[] = [
-    // B1, Day 0
+export const mockMicroLessons: MicroLesson[] = Array.from({ length: 14 }).flatMap((_, dayIndex) => ([
     {
-        id: 'b1_d0_vocab',
+        id: `b1_d${dayIndex}_l1`,
         cefrLevel: 'B1',
-        dayOffset: 0,
+        dayOffset: dayIndex,
+        lessonIndex: 1,
         type: 'vocabulary',
-        title: 'Workplace Idioms',
-        estimatedMinutes: 5,
+        title: `Day ${dayIndex+1}: Key Vocabulary`,
+        estimatedMinutes: 4,
         chunks: [
-            { type: 'text', content: 'An idiom is a phrase whose meaning is not obvious from the individual words. Today, we\'ll learn some common workplace idioms.' },
-            { type: 'mcq', content: 'What does the idiom "get the ball rolling" mean?', options: ['Start a project', 'Play a game', 'Go on vacation'], answer: 'Start a project', explanation: 'It means to begin a process or activity.' },
-            { type: 'pronunciation', referenceText: 'We need to get the ball rolling on the new marketing campaign.', hints: ["Focus on the 'o' sound in 'rolling'"], sttLanguageCode: "en-US" },
+            { type: 'text', content: `Welcome to Day ${dayIndex+1}. Let's learn some useful vocabulary.` },
+            { type: 'mcq', content: 'What does "ubiquitous" mean?', options: ['Everywhere', 'Rare', 'Complex'], answer: 'Everywhere', explanation: '"Ubiquitous" means present, appearing, or found everywhere.' },
+            { type: 'mcq', content: 'What is a "prerequisite"?', options: ['A reward', 'A requirement before something else can happen', 'A summary'], answer: 'A requirement before something else can happen', explanation: 'Like a key, you need it to unlock the next step.' },
         ]
     },
     {
-        id: 'b1_d0_app',
+        id: `b1_d${dayIndex}_l2`,
         cefrLevel: 'B1',
-        dayOffset: 0,
-        type: 'application',
-        title: 'Using "On the Same Page"',
+        dayOffset: dayIndex,
+        lessonIndex: 2,
+        type: 'pronunciation',
+        title: `Day ${dayIndex+1}: Pronunciation Practice`,
         estimatedMinutes: 5,
         chunks: [
-            { type: 'text', content: 'The idiom "on the same page" means to have a shared understanding.' },
-            { type: 'mcq', content: 'Complete the sentence: "Before we continue, let\'s make sure we are all ______."', options: ['reading the book', 'on the same page', 'in the same room'], answer: 'on the same page', explanation: 'This ensures everyone agrees and understands.' }
-        ]
-    },
-    // B1, Day 1
-    {
-        id: 'b1_d1_vocab',
-        cefrLevel: 'B1',
-        dayOffset: 1,
-        type: 'vocabulary',
-        title: 'Negotiation Phrases',
-        estimatedMinutes: 5,
-        chunks: [
-            { type: 'text', content: 'Let\'s learn phrases for negotiation.' },
-            { type: 'mcq', content: 'Which phrase is best for proposing a compromise?', options: ['"That\'s my final offer."', '"How about we meet in the middle?"', '"I can\'t agree to that."'], answer: '"How about we meet in the middle?"', explanation: 'This phrase suggests finding a compromise.' },
-            { type: 'pronunciation', referenceText: 'Is there any room for negotiation on the price?', hints: ["'Negotiation' has 5 syllables: ne-go-ti-a-tion"], sttLanguageCode: "en-US" },
+            { type: 'text', content: 'Time to practice your speaking. Clear pronunciation is essential for good communication.' },
+            { type: 'pronunciation', referenceText: 'The quick brown fox jumps over the lazy dog.', sttLanguageCode: "en-US" },
+            { type: 'text', content: 'Great job! Let\'s try another one.' },
+            { type: 'pronunciation', referenceText: 'She sells seashells by the seashore.', sttLanguageCode: "en-US" },
         ]
     },
     {
-        id: 'b1_d1_app',
+        id: `b1_d${dayIndex}_l3`,
         cefrLevel: 'B1',
-        dayOffset: 1,
-        type: 'application',
-        title: 'Using "Win-Win Situation"',
+        dayOffset: dayIndex,
+        lessonIndex: 3,
+        type: 'comprehension',
+        title: `Day ${dayIndex+1}: Reading Comprehension`,
         estimatedMinutes: 5,
         chunks: [
-            { type: 'text', content: 'A "win-win situation" is a deal that is beneficial to both parties involved.' },
-            { type: 'mcq', content: 'If both companies profit from the merger, it is a ____.', options: ['tough break', 'win-win situation', 'zero-sum game'], answer: 'win-win situation', explanation: 'Both sides benefit, making it a "win-win".' }
+            { type: 'text', content: 'Read the following short paragraph: "The CEO announced that the company\'s profits had increased by 15% in the last quarter, largely due to a successful new marketing campaign. She attributed the success to the team\'s innovative approach."' },
+            { type: 'mcq', content: 'What was the main reason for the profit increase?', options: ['Lower costs', 'A new marketing campaign', 'Hiring new staff'], answer: 'A new marketing campaign', explanation: 'The text explicitly states this was the reason.' },
+            { type: 'mcq', content: 'What did the CEO do?', options: ['Apologized for losses', 'Announced a profit increase', 'Resigned from her position'], answer: 'Announced a profit increase', explanation: 'The first sentence mentions her announcement.' },
         ]
-    }
-];
+    },
+    {
+        id: `b1_d${dayIndex}_l4`,
+        cefrLevel: 'B1',
+        dayOffset: dayIndex,
+        lessonIndex: 4,
+        type: 'grammar',
+        title: `Day ${dayIndex+1}: Grammar Application`,
+        estimatedMinutes: 4,
+        chunks: [
+            { type: 'text', content: 'Let\'s practice using the past perfect tense. It is used to talk about an action that happened before another action in the past.' },
+            { type: 'mcq', content: 'Choose the correct sentence: "By the time I arrived, the movie ______."', options: ['started', 'had started', 'will start'], answer: 'had started', explanation: 'The movie started before the arrival, so we use the past perfect "had started".' },
+            { type: 'mcq', content: 'She told me she ______ her homework.', options: ['has finished', 'had finished', 'finished'], answer: 'had finished', explanation: 'Finishing the homework happened before she told you.' },
+        ]
+    },
+]));
 
 
 export const mockCvProfile: CvProfile = {
@@ -272,7 +277,7 @@ export const mockDailyPaths: DailyPath[] = [
         date: new Date().toISOString().split('T')[0],
         cefrLevel: 'B1',
         dayOffset: 0,
-        microLessonIds: ['b1_d0_vocab', 'b1_d0_app'],
+        microLessonIds: ['b1_d0_l1', 'b1_d0_l2', 'b1_d0_l3', 'b1_d0_l4'],
         status: 'unlocked',
         currentLessonIndex: 0,
         createdAt: new Date(),
@@ -287,5 +292,6 @@ export const mockDailyResults: DailyResult[] = [
         bestScore: 80,
         passed: true,
         attemptsRemaining: 1,
+        quizScore: 80,
     }
 ];

@@ -1,25 +1,35 @@
 'use client';
 
 import Link from 'next/link';
-import { Target, Lock, CheckCircle } from 'lucide-react';
+import { Target, Lock, CheckCircle, BookOpen, Mic, FileText, Check } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { mockUser, mockMicroLessons } from '@/lib/data';
 import type { MicroLesson } from '@/lib/types';
 import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+
+const lessonTypeIcons = {
+  vocabulary: BookOpen,
+  grammar: BookOpen,
+  pronunciation: Mic,
+  comprehension: FileText,
+  application: Check,
+};
 
 export default function LearnPage() {
     const today = new Date();
-    // In a real app, this logic would be more robust.
-    const isLocked = !mockUser.dailyUnlock?.unlocked;
+    // In a real app, this logic would be more robust and check Firestore.
+    // For MVP, we base the lock status on mock data.
+    const isLocked = !mockUser.dailyUnlock?.unlocked; 
     const currentDayOffset = mockUser.currentDayOffset || 0;
     
     // Filter lessons for the current day based on user's level and the lesson's day offset
     const todaysLessons: MicroLesson[] = mockMicroLessons.filter(lesson => 
         lesson.cefrLevel === mockUser.cefrLevel &&
         lesson.dayOffset === currentDayOffset
-    );
+    ).sort((a, b) => a.lessonIndex - b.lessonIndex);
     
     const totalEstimatedTime = todaysLessons.reduce((sum, lesson) => sum + lesson.estimatedMinutes, 0);
 
@@ -32,7 +42,7 @@ export default function LearnPage() {
                         <CardDescription className="text-destructive-foreground/80">You didn't pass yesterday's quiz. Complete your review to unlock today's lessons. Required score: {mockUser.dailyUnlock?.requiredScore}%</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button variant="destructive">Review Yesterday's Lessons</Button>
+                        <Button variant="destructive" disabled>Review Yesterday's Lessons (Coming Soon)</Button>
                     </CardContent>
                 </Card>
             );
@@ -53,19 +63,26 @@ export default function LearnPage() {
                 <CardHeader>
                     <CardTitle className="font-headline">Your Daily Path</CardTitle>
                     <CardDescription>
-                        {todaysLessons.length} micro-lessons ready for you • ~{totalEstimatedTime} mins
+                        {todaysLessons.length} lessons ready • ~{totalEstimatedTime} mins • Day {currentDayOffset + 1}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        {todaysLessons.map(lesson => (
-                             <Card key={lesson.id} className="bg-background/50">
-                                <CardHeader>
-                                    <CardTitle className="text-base truncate">{lesson.title}</CardTitle>
-                                    <CardDescription className="text-xs capitalize">{lesson.type}</CardDescription>
+                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {todaysLessons.map(lesson => {
+                             const Icon = lessonTypeIcons[lesson.type] || BookOpen;
+                             return (
+                             <Card key={lesson.id} className="bg-background/50 flex flex-col">
+                                <CardHeader className="flex-row items-center gap-4 space-y-0 pb-2">
+                                     <div className="p-2 bg-primary/10 rounded-lg">
+                                        <Icon className="h-5 w-5 text-primary" />
+                                     </div>
+                                     <CardTitle className="text-base font-medium capitalize">{lesson.type}</CardTitle>
                                 </CardHeader>
+                                <CardContent className="flex-grow">
+                                     <p className="text-sm text-muted-foreground">{lesson.title}</p>
+                                </CardContent>
                             </Card>
-                        ))}
+                        )})}
                     </div>
                     <Button asChild size="lg" className="w-full">
                         <Link href={`/dashboard/learn/${todaysLessons[0].id}?dayOffset=${currentDayOffset}`}>Start Daily Path</Link>
@@ -83,7 +100,8 @@ export default function LearnPage() {
             <p className="text-muted-foreground">Your daily path to fluency for {format(today, "EEEE, MMMM d")}.</p>
         </div>
         <div className="flex items-center gap-2">
-            <Badge variant="secondary">My Level: {mockUser.cefrLevel || 'N/A'}</Badge>
+            <Badge variant="secondary">Day {currentDayOffset + 1}</Badge>
+            <Badge variant="outline">My Level: {mockUser.cefrLevel || 'N/A'}</Badge>
             <Button variant="outline" size="sm" asChild>
                 <Link href="/dashboard/learn/placement-test">
                     <Target className="mr-2 h-4 w-4" />

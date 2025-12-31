@@ -79,7 +79,9 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                     targetSentence: referenceText,
                 });
                 setAnalysisResult(result);
-                onComplete(); 
+                if (result.score >= 60) { // Assume passing score for pronunciation is 60
+                    onComplete(); 
+                }
             } catch (e: any) {
                 console.error("Analysis failed:", e);
                 setError("Sorry, we couldn't analyze your speech. Please try again.");
@@ -97,6 +99,8 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
     const renderFeedback = () => {
         if (!analysisResult) return null;
         
+        const isPassingScore = analysisResult.score >= 60;
+        
         return (
              <Card className="mt-4 w-full">
                 <CardHeader>
@@ -105,7 +109,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                 <CardContent className="space-y-4">
                      <div className="flex items-center justify-between">
                          <p className="font-semibold">Overall Score:</p>
-                         <p className="text-2xl font-bold text-primary">{analysisResult.score}/100</p>
+                         <p className={cn("text-2xl font-bold", isPassingScore ? "text-green-600" : "text-red-500")}>{analysisResult.score}/100</p>
                      </div>
                      <div>
                          <p className="font-semibold">Feedback:</p>
@@ -125,6 +129,12 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                              ))}
                          </div>
                      </div>
+                     {!isPassingScore && (
+                        <Alert variant="destructive">
+                            <AlertTitle>Needs Improvement</AlertTitle>
+                            <AlertDescription>Your score is below 60. Try recording again to improve.</AlertDescription>
+                        </Alert>
+                     )}
                 </CardContent>
             </Card>
         )
@@ -157,11 +167,14 @@ export default function LessonPage() {
   const params = useParams();
   const searchParams = useSearchParams();
   const lessonId = params.lessonId as string;
-  const pathDate = searchParams.get('path');
-  const dayOffset = searchParams.get('dayOffset');
+  const dayOffset = parseInt(searchParams.get('dayOffset') || '0');
 
   // In a real app, this would be fetched from a service/API
-  const pathLessons = mockMicroLessons.filter(l => l.dayOffset === parseInt(dayOffset || '0') && l.cefrLevel === mockUser.cefrLevel);
+  const pathLessons = mockMicroLessons.filter(l => 
+      l.dayOffset === dayOffset && 
+      l.cefrLevel === mockUser.cefrLevel
+  ).sort((a,b) => a.lessonIndex - b.lessonIndex);
+  
   const lesson = pathLessons.find(l => l.id === lessonId);
   const pathLessonIndex = pathLessons.findIndex(l => l.id === lessonId);
 
@@ -173,9 +186,20 @@ export default function LessonPage() {
   const [hasRetried, setHasRetried] = useState(false);
   const [lessonCompleted, setLessonCompleted] = useState(false);
   const [pronunciationChunkCompleted, setPronunciationChunkCompleted] = useState(false);
+  
+  useEffect(() => {
+    // Reset state when lesson changes
+    setCurrentChunkIndex(0);
+    setSelectedOption(null);
+    setIsCorrect(null);
+    setScore(0);
+    setHasRetried(false);
+    setLessonCompleted(false);
+    setPronunciationChunkCompleted(false);
+  }, [lessonId]);
 
-  if (!lesson) {
-    return <div className="flex items-center justify-center h-full"><Loader2 className="animate-spin h-8 w-8"/> Loading lesson...</div>;
+  if (!lesson || pathLessonIndex === -1) {
+    notFound();
   }
 
   const chunk = lesson.chunks[currentChunkIndex];
@@ -194,6 +218,7 @@ export default function LessonPage() {
 
     if (isLastChunk) {
         setLessonCompleted(true);
+        // This is where we would navigate to the next lesson or quiz
     } else {
       setCurrentChunkIndex(currentChunkIndex + 1);
     }
@@ -224,12 +249,14 @@ export default function LessonPage() {
 
 
   if (lessonCompleted) {
+     const isQuizTime = isLastLessonInPath;
+
      return (
         <div className="flex flex-col items-center justify-center h-full text-center p-4">
             <Card className="w-full max-w-md">
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">Lesson Complete!</CardTitle>
-                    <CardDescription>You finished this lesson.</CardDescription>
+                    <CardDescription>{isQuizTime ? "You've finished today's lessons." : "You finished this lesson."}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
@@ -241,6 +268,10 @@ export default function LessonPage() {
                            <Link href={`/dashboard/learn/${nextLessonId}?dayOffset=${dayOffset}`}>
                                 Next Lesson <ArrowRight className="ml-2 h-4 w-4" />
                             </Link>
+                        </Button>
+                    ) : isQuizTime ? (
+                        <Button className="w-full" disabled>
+                           Start Daily Quiz (Coming Soon)
                         </Button>
                     ) : (
                         <Button className="w-full" asChild>
@@ -260,7 +291,7 @@ export default function LessonPage() {
            {pathLessons.length > 0 && (
             <div className="space-y-1">
                 <div className="flex justify-between text-sm font-medium text-muted-foreground">
-                    <span>Daily Path Progress</span>
+                    <span>Daily Path Progress (Day {dayOffset + 1})</span>
                     <span>Lesson {pathLessonIndex + 1} of {pathLessons.length}</span>
                 </div>
                 <Progress value={((pathLessonIndex + 1) / pathLessons.length) * 100} />
@@ -270,9 +301,10 @@ export default function LessonPage() {
             <div>
                 <Link href="/dashboard/learn" className="text-sm text-muted-foreground hover:text-primary flex items-center">
                     <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Learn
+                    Back to Daily Path
                 </Link>
                 <h1 className="text-3xl font-bold font-headline mt-2">{lesson.title}</h1>
+                <p className="text-muted-foreground capitalize">{lesson.type} Lesson</p>
                 <Progress value={chunkProgress} className="mt-2 h-2" />
             </div>
         </div>
@@ -305,8 +337,8 @@ export default function LessonPage() {
                         size="lg"
                         className={cn(
                           'justify-start h-auto py-3 text-left',
-                          showCorrect && 'border-green-500 bg-green-100 text-green-800 hover:bg-green-200',
-                          showIncorrect && 'border-red-500 bg-red-100 text-red-800 hover:bg-red-200'
+                          showCorrect && 'border-green-500 bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-200 dark:border-green-700',
+                          showIncorrect && 'border-red-500 bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-200 dark:border-red-700'
                         )}
                         onClick={() => handleOptionSelect(option)}
                         disabled={selectedOption !== null}
@@ -319,7 +351,7 @@ export default function LessonPage() {
                   })}
                 </div>
                 { isCorrect === true && chunk.explanation && (
-                    <Alert className="mt-4 border-green-500 bg-green-50 text-green-900">
+                    <Alert className="mt-4 border-green-500 bg-green-50 text-green-900 dark:bg-green-900/30 dark:text-green-200 dark:border-green-700">
                         <CheckCircle className="h-4 w-4 !text-green-500" />
                         <AlertTitle>Well done!</AlertTitle>
                         <AlertDescription>{chunk.explanation}</AlertDescription>
