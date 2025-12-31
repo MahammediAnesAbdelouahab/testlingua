@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { DailyPath } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
+import { analyzePronunciation } from '@/app/actions/pronunciation';
 
 // Define the output type locally to avoid importing server code.
 type PronunciationAnalysisOutput = {
@@ -59,36 +60,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                     reader.onloadend = async () => {
                         const base64Audio = reader.result as string;
                         try {
-                           // TODO: Re-implement this call using a Next.js Server Action
-                           // to securely call the AI flow from the server.
-                           console.log('Simulating pronunciation analysis. In a real app, this would be a server call.');
-                           
-                           // Mock result to keep the UI functional
-                           const result: PronunciationAnalysisOutput = {
-                                score: 85,
-                                overallFeedback: "Good attempt! You've captured the rhythm well. Focus on the 'th' sound in 'the'.",
-                                transcript: "We need to get the ball rolling on the new marketing campaign.",
-                                words: [
-                                    { word: "We", isCorrect: true },
-                                    { word: "need", isCorrect: true },
-                                    { word: "to", isCorrect: true },
-                                    { word: "get", isCorrect: true },
-                                    { word: "the", isCorrect: false },
-                                    { word: "ball", isCorrect: true },
-                                    { word: "rolling", isCorrect: true },
-                                    { word: "on", isCorrect: true },
-                                    { word: "the", isCorrect: false },
-                                    { word: "new", isCorrect: true },
-                                    { word: "marketing", isCorrect: true },
-                                    { word: "campaign.", isCorrect: true },
-                                ],
-                                pronunciationFeedback: "Feedback would appear here.",
-                                fluencyScore: 0.9,
-                                accuracyScore: 0.85,
-                                suggestedCorrection: "Practice the 'th' sound.",
-                                recognizedText: "We need to get the ball rolling on the new marketing campaign.",
-                           };
-                           
+                           const result = await analyzePronunciation(base64Audio, referenceText);
                            setAnalysisResult(result);
                            onComplete(); // Notify parent that analysis is done
                         } catch (e) {
