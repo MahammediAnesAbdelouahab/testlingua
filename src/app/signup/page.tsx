@@ -62,10 +62,10 @@ export default function SignupPage() {
         xp: 0,
         stars: 0,
         streak: 0,
-        createdAt: serverTimestamp(),
+        createdAt: new Date(),
         learningGoals: "",
         pastActivity: "",
-        lastActiveAt: serverTimestamp(),
+        lastActiveAt: new Date(),
         dailyGoalMinutes: 30,
         todayProgressMinutes: 0,
         mood: 'Neutral',
@@ -156,3 +156,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
+    

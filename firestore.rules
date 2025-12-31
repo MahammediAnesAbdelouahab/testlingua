@@ -64,7 +64,7 @@ service cloud.firestore {
      * Use for 'create' operations on collections where ownership is based on a document field.
      */
     function newDocumentIsOwned() {
-      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+      return isSignedIn() && request.resource.data.uid == request.auth.uid;
     }
 
     /**
@@ -72,14 +72,14 @@ service cloud.firestore {
      * Use for 'get', 'update', 'delete' on collections where ownership is based on a document field.
      */
     function existingDocumentIsOwned() {
-      return isSignedIn() && resource.data.userId == request.auth.uid;
+      return isSignedIn() && resource.data.uid == request.auth.uid;
     }
     
     /**
      * Enforces immutability of the userId field during updates.
      */
     function userIdIsImmutable() {
-      return request.resource.data.userId == resource.data.userId;
+      return request.resource.data.uid == resource.data.uid;
     }
 
     // ----------------------------------------------------------------------
@@ -98,8 +98,8 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow create: if newDocumentIsOwned() && isOwner(userId);
+      allow update: if isExistingOwner(userId) && userIdIsImmutable();
       allow delete: if false;
     }
 
@@ -184,3 +184,5 @@ service cloud.firestore {
     }
   }
 }
+
+    
