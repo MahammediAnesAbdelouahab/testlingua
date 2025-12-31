@@ -38,45 +38,56 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
     const audioChunksRef = useRef<Blob[]>([]);
     const { toast } = useToast();
 
-    // Mock analysis result
-    const mockAnalysis: PronunciationAnalysisOutput = {
-        pronunciationFeedback: "Good effort! Try to pronounce 'marketing' with a clearer 'r' sound.",
-        fluencyScore: 0.8,
-        accuracyScore: 0.9,
-        suggestedCorrection: "We need to get the ball rolling on the new marketing campaign.",
-        recognizedText: "We need to get the ball rolling on the new marketing campaign.",
-        score: 85,
-        overallFeedback: "Great job, your pronunciation was very clear!",
-        transcript: "We need to get the ball rolling on the new marketing campaign.",
-        words: [
-            { word: "We", isCorrect: true },
-            { word: "need", isCorrect: true },
-            { word: "to", isCorrect: true },
-            { word: "get", isCorrect: true },
-            { word: "the", isCorrect: true },
-            { word: "ball", isCorrect: true },
-            { word: "rolling", isCorrect: true },
-            { word: "on", isCorrect: true },
-            { word: "the", isCorrect: true },
-            { word: "new", isCorrect: true },
-            { word: "marketing", isCorrect: false },
-            { word: "campaign.", isCorrect: true }
-        ]
-    };
-
     const handleRecordToggle = async () => {
         if (isRecording) {
             mediaRecorderRef.current?.stop();
             setIsRecording(false);
             setIsProcessing(true);
         } else {
-             // For now, we immediately go to processing and use mock data.
-            setIsProcessing(true);
-            setTimeout(() => {
-                setAnalysisResult(mockAnalysis);
-                onComplete();
-                setIsProcessing(false);
-            }, 1500); // Simulate network delay
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorderRef.current = new MediaRecorder(stream);
+                audioChunksRef.current = [];
+
+                mediaRecorderRef.current.ondataavailable = (event) => {
+                    audioChunksRef.current.push(event.data);
+                };
+
+                mediaRecorderRef.current.onstop = async () => {
+                    const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.readAsDataURL(audioBlob);
+                    reader.onloadend = async () => {
+                        const base64Audio = reader.result as string;
+                        try {
+                            const result = await analyzePronunciation(base64Audio, referenceText);
+                            setAnalysisResult(result);
+                            onComplete();
+                        } catch (e: any) {
+                            setError(e.message || 'Failed to analyze pronunciation.');
+                            toast({
+                                variant: 'destructive',
+                                title: 'Analysis Failed',
+                                description: e.message || 'Could not get feedback from the AI.',
+                            });
+                        } finally {
+                            setIsProcessing(false);
+                        }
+                    };
+                };
+
+                mediaRecorderRef.current.start();
+                setIsRecording(true);
+
+            } catch (err) {
+                console.error("Error accessing microphone:", err);
+                setError("Could not access microphone. Please check your browser permissions.");
+                toast({
+                    variant: 'destructive',
+                    title: 'Microphone Error',
+                    description: 'Could not access microphone. Please ensure permissions are granted.',
+                });
+            }
         }
     };
     
@@ -94,7 +105,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                     <p className='text-6xl font-bold'>{analysisResult.score}</p>
                     <p className='text-xl text-muted-foreground'>/ 100</p>
                 </div>
-                <Progress value={analysisResult.score} className="w-full [&>*]:bg-green-500" />
+                <Progress value={analysisResult.score} className={cn("w-full", scoreColor)} />
                 
                 <Card className="w-full bg-secondary/50">
                     <CardHeader>

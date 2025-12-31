@@ -6,10 +6,11 @@ import { Target, Lock, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockUser, mockDailyPaths, mockMicroLessons } from '@/lib/data';
-import type { DailyPath, MicroLesson } from '@/lib/types';
+import { mockUser } from '@/lib/data';
+import type { DailyPath, MicroLesson, LessonChunk } from '@/lib/types';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
+import { generateLessonChunks, LessonChunkGenerationOutput } from '@/ai/flows/lesson-chunk-generation';
 
 export default function LearnPage() {
     const { toast } = useToast();
@@ -25,45 +26,59 @@ export default function LearnPage() {
     const isLocked = !mockUser.dailyUnlock?.unlocked;
 
     useEffect(() => {
-        const loadMockPath = () => {
+        const generateAndSetLessons = async () => {
             if (isLocked) {
                 setIsLoading(false);
                 return;
             }
 
             try {
-                // Find today's path from mock data
-                const path = mockDailyPaths.find(p => p.date === todayStr);
+                const generatedData: LessonChunkGenerationOutput = await generateLessonChunks({
+                    topic: "Business English Idioms",
+                    level: mockUser.cefrLevel || 'B1',
+                    chunkCount: 4,
+                });
+                
+                const newLessons: MicroLesson[] = generatedData.chunks.map((chunk, index): MicroLesson => ({
+                    id: `gen_${todayStr}_${index}`,
+                    cefrLevel: mockUser.cefrLevel || 'B1',
+                    dayOffset: mockUser.currentDayOffset || 0,
+                    type: index % 2 === 0 ? 'vocabulary' : 'application', // Alternate lesson types
+                    title: `AI Lesson: ${chunk.type}`,
+                    estimatedMinutes: 3,
+                    chunks: [chunk as LessonChunk],
+                }));
 
-                if (path) {
-                    const pathLessons = path.microLessonIds
-                        .map(id => mockMicroLessons.find(l => l.id === id))
-                        .filter((l): l is MicroLesson => !!l);
-                    
-                    if (pathLessons.length > 0) {
-                        setDailyPath(path);
-                        setLessons(pathLessons);
-                    } else {
-                        throw new Error("Lessons for today's path not found in mock data.");
-                    }
-                } else {
-                     // For demonstration, if no path exists for today, we just show an empty state.
-                     // In a real app you might generate one.
-                }
+                const newPath: DailyPath = {
+                    uid: mockUser.uid,
+                    date: todayStr,
+                    cefrLevel: mockUser.cefrLevel || 'B1',
+                    dayOffset: mockUser.currentDayOffset || 0,
+                    microLessonIds: newLessons.map(l => l.id),
+                    status: 'unlocked',
+                    currentLessonIndex: 0,
+                    createdAt: new Date(),
+                };
+                
+                // Note: In a real app, these would be saved to a database.
+                // For this session, we are holding them in state.
+                setLessons(newLessons);
+                setDailyPath(newPath);
+
             } catch (e: any) {
-                console.error("Failed to load mock lesson path:", e);
-                setError("Could not load your daily lesson path. Please try again later.");
+                console.error("Failed to generate lesson path:", e);
+                setError("Could not generate your daily lesson path. Please try again later.");
                 toast({
                     variant: 'destructive',
-                    title: 'Lesson Loading Failed',
-                    description: 'There was an error loading your lessons for today.'
+                    title: 'Lesson Generation Failed',
+                    description: e.message || 'There was an error creating your lessons for today.'
                 });
             } finally {
                 setIsLoading(false);
             }
         };
 
-        loadMockPath();
+        generateAndSetLessons();
     }, [isLocked, todayStr, toast]);
 
     const renderStatusCard = () => {
@@ -72,9 +87,9 @@ export default function LearnPage() {
                 <Card>
                     <CardHeader className="text-center">
                         <Loader2 className="mx-auto h-12 w-12 text-muted-foreground animate-spin" />
-                        <CardTitle>Loading Your Daily Path...</CardTitle>
+                        <CardTitle>Building Your Daily Path...</CardTitle>
                          <CardDescription>
-                           Getting lessons ready for you.
+                           Using AI to generate personalized lessons for you.
                          </CardDescription>
                     </CardHeader>
                 </Card>
@@ -88,7 +103,7 @@ export default function LearnPage() {
                         <AlertCircle className="mx-auto h-12 w-12" />
                         <CardTitle>{error}</CardTitle>
                          <CardDescription className="text-destructive-foreground/80">
-                           We couldn't load your lessons. Please refresh the page or check back soon.
+                           We couldn't generate your lessons. Please refresh the page or check back soon.
                          </CardDescription>
                     </CardHeader>
                 </Card>
@@ -114,9 +129,9 @@ export default function LearnPage() {
                 <Card className="border-dashed">
                     <CardHeader className="text-center">
                         <AlertCircle className="mx-auto h-12 w-12 text-muted-foreground" />
-                        <CardTitle>No Lessons Today</CardTitle>
+                        <CardTitle>No Lessons Generated</CardTitle>
                          <CardDescription>
-                           Check back tomorrow for your next daily path.
+                           The AI couldn't generate lessons for today. Please try again later.
                          </CardDescription>
                     </CardHeader>
                 </Card>
@@ -145,7 +160,7 @@ export default function LearnPage() {
         return (
             <Card className="border-primary/50">
                 <CardHeader>
-                    <CardTitle className="font-headline">Your Daily Path</CardTitle>
+                    <CardTitle className="font-headline">Your AI-Generated Daily Path</CardTitle>
                     <CardDescription>
                         {lessons.length} lessons ready for you • ~{totalEstimatedTime} mins • 2 quiz attempt(s) left
                     </CardDescription>
@@ -156,7 +171,7 @@ export default function LearnPage() {
                              <Card key={lesson!.id} className="bg-background/50">
                                 <CardHeader>
                                     <CardTitle className="text-base">Lesson {index + 1}</CardTitle>
-                                    <CardDescription className="text-xs capitalize">{lesson.type}</CardDescription>
+                                    <CardDescription className="text-xs capitalize">{lesson.chunks[0].type}</CardDescription>
                                 </CardHeader>
                             </Card>
                         ))}
