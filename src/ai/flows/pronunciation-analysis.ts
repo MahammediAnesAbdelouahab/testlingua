@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {googleAI} from '@genkit-ai/google-genai';
 
 const PronunciationAnalysisInputSchema = z.object({
   audioDataUri: z.string().describe('The audio recording as a data URI.'),
@@ -65,8 +64,8 @@ const pronunciationAnalysisFlow = ai.defineFlow(
     outputSchema: PronunciationAnalysisOutputSchema,
   },
   async input => {
-    // Use a model that supports audio input.
-    const {output} = await prompt(input, {model: googleAI.model('gemini-2.0-flash')});
+    // Use the default model which supports audio input.
+    const {output} = await prompt(input);
     return output!;
   }
 );
