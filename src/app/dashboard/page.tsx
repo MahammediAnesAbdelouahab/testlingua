@@ -50,7 +50,7 @@ export default function DashboardPage() {
           progressLabel="Lessons Created"
           xp={0}
           href="/dashboard/teach"
-          gradient="from-orange-100 to-amber-100 dark:from-orange-900/50 dark:to-amber-900/50"
+          gradient="from-yellow-100 to-amber-100 dark:from-yellow-900/50 dark:to-amber-900/50"
           disabled={mockUser.role !== 'teacher'}
         />
         <DashboardModuleCard
