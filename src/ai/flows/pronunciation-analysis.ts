@@ -66,9 +66,9 @@ After transcribing, compare the user's speech (the transcription) to the target 
 2.  **Fluency Score**: Rate the user's fluency on a scale from 0 to 1.
 3.  **Accuracy Score**: Rate how accurately the user pronounced the sentence compared to the target, on a scale from 0 to 1.
 4.  **Suggested Correction**: If there are errors, provide a corrected version or suggestions for improvement.
-5.  **Score**: Provide an overall score from 0 to 100.
+5.  **Score**: Provide an overall score from 0 to 100 based on a combination of accuracy and fluency.
 6.  **Overall Feedback**: A one-sentence summary of the feedback.
-7.  **Words**: An array of objects, where each object has a 'word' and 'isCorrect' property.
+7.  **Words**: An array of objects, where each object has a 'word' and 'isCorrect' property. Compare the transcription to the target sentence to determine correctness.
 `,
 });
 
