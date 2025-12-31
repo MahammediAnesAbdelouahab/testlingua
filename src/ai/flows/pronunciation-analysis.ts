@@ -25,12 +25,12 @@ export type AnalyzeSpeechAndProvideFeedbackInput = z.infer<
 >;
 
 const AnalyzeSpeechAndProvideFeedbackOutputSchema = z.object({
-  score: z.number().describe('An overall score from 0 to 100.'),
-  overallFeedback: z.string().describe('A one-sentence summary of the feedback.'),
-  transcript: z.string().describe('The transcribed text.'),
+  score: z.number().min(0).max(100).describe('An overall score from 0 to 100, where 100 is a perfect match.'),
+  overallFeedback: z.string().describe('A one-sentence summary of the feedback, highlighting strengths and key areas for improvement.'),
+  transcript: z.string().describe('The transcribed text of what the user actually said.'),
   words: z
     .array(z.object({word: z.string(), isCorrect: z.boolean()}))
-    .describe('The transcribed words and whether they were pronounced correctly.'),
+    .describe('An array of objects representing the words in the target sentence. The isCorrect property should be true if the user pronounced the word correctly and false otherwise. This array should match the words in the original target sentence.'),
 });
 
 export type AnalyzeSpeechAndProvideFeedbackOutput = z.infer<
@@ -47,21 +47,24 @@ const prompt = ai.definePrompt({
   name: 'analyzeSpeechAndProvideFeedbackPrompt',
   input: {schema: AnalyzeSpeechAndProvideFeedbackInputSchema},
   output: {schema: AnalyzeSpeechAndProvideFeedbackOutputSchema},
-  prompt: `You are an AI language learning assistant. Your task is to analyze a user's speech and provide feedback.
+  prompt: `You are an expert AI language pronunciation coach. Your task is to analyze a user's speech and provide detailed, constructive feedback.
 
 The user was asked to say the following sentence:
 "{{targetSentence}}"
 
 You have been given an audio recording of the user speaking.
-First, transcribe the user's speech from the provided audio. The transcription result should be stored in the 'transcript' output field.
+First, transcribe the user's speech from the provided audio. The transcription result must be stored in the 'transcript' output field.
 
 Audio to transcribe:
 {{media url=audioDataUri}}
 
-After transcribing, compare the user's speech (the transcription) to the target sentence. Based on this comparison, provide the following feedback:
-1.  **Score**: Provide an overall score from 0 to 100 based on a combination of accuracy and fluency.
-2.  **Overall Feedback**: A one-sentence summary of the feedback.
-3.  **Words**: An array of objects, where each object has a 'word' and 'isCorrect' property. Compare the transcription to the target sentence to determine correctness for each word. If the user's word is different from the target, mark it as incorrect.
+After transcribing, meticulously compare the user's transcription to the target sentence. Based on this comparison, you must provide the following structured feedback:
+
+1.  **Words**: This is the most critical part. Produce an array of objects. Each object must contain a 'word' from the *original target sentence* and a boolean 'isCorrect' property. The word must be from the original sentence, not the user's transcript. Mark 'isCorrect' as 'false' if the user's pronunciation of that word was incorrect, if they skipped the word, or if they said a different word in its place. Otherwise, mark it 'true'. The final array must contain every word from the original target sentence.
+
+2.  **Score**: Provide an overall score from 0 to 100. This score should primarily be based on the percentage of correctly pronounced words from the 'words' array. A perfect transcript should result in a score of 100. A transcript where half the words are incorrect should be around 50.
+
+3.  **Overall Feedback**: Write a concise, one-sentence summary. If the score is high, be encouraging. If the score is low, be encouraging but also point to the need for practice on the incorrect words.
 `,
 });
 

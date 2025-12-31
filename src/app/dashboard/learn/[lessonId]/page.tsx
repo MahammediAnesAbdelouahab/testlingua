@@ -2,19 +2,18 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { notFound, useParams, useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic, Loader2, AlertTriangle, CircleX } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic, Loader2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { mockMicroLessons, mockUser, mockDailyPaths } from '@/lib/data';
+import { mockUser, mockDailyPaths, mockMicroLessons } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { DailyPath } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
-// NOTE: Real AI analysis is disabled due to model access issues.
-// import { analyzePronunciation } from '@/app/actions/pronunciation';
+import { analyzePronunciation } from '@/app/actions/pronunciation';
 
 type PronunciationAnalysisOutput = {
   score: number;
@@ -33,63 +32,13 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
     const audioChunksRef = useRef<Blob[]>([]);
     const { toast } = useToast();
 
-    // MOCK ANALYSIS
-    const runMockAnalysis = () => {
-        setIsProcessing(true);
-        setError(null);
-
-        setTimeout(() => {
-            const words = referenceText.split(' ');
-            const mockScore = 60 + Math.floor(Math.random() * 35); // Score between 60 and 95
-            const mockWords = words.map(word => ({
-                word,
-                isCorrect: Math.random() > 0.2 // 80% chance of being correct
-            }));
-            const incorrectCount = mockWords.filter(w => !w.isCorrect).length;
-            
-            let feedback = "Great job! Your pronunciation was clear.";
-            if (incorrectCount > 0) {
-                feedback = `Good attempt! You had some minor errors. Keep practicing the highlighted words.`;
-            }
-
-            setAnalysisResult({
-                score: mockScore,
-                overallFeedback: feedback,
-                transcript: referenceText.toLowerCase(), // Mock transcript
-                words: mockWords
-            });
-            onComplete();
-            setIsProcessing(false);
-        }, 1500);
-    }
-
-
     const handleRecordToggle = async () => {
         if (isRecording) {
             mediaRecorderRef.current?.stop();
-            setIsRecording(false);
-            // This is where real analysis would happen.
-            // For now, we run the mock analysis.
-            runMockAnalysis();
         } else {
-             // Mock recording start
-            setIsRecording(true);
-            setError(null);
-            
-            // Simulate recording for 3 seconds then stop
-            setTimeout(() => {
-                 if(mediaRecorderRef.current?.state === "recording") {
-                    mediaRecorderRef.current?.stop();
-                    setIsRecording(false);
-                    runMockAnalysis();
-                }
-            }, 3000);
-            
-            // The code below is for real recording, kept for future use.
-            /*
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorderRef.current = new MediaRecorder(stream);
+                mediaRecorderRef.current = new MediaRecorder(stream, { mimeType: 'audio/webm' });
                 audioChunksRef.current = [];
 
                 mediaRecorderRef.current.ondataavailable = (event) => {
@@ -97,14 +46,18 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                 };
 
                 mediaRecorderRef.current.onstop = async () => {
+                    setIsRecording(false);
+                    setIsProcessing(true);
+                    setError(null);
+                    
                     const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
                     const reader = new FileReader();
                     reader.readAsDataURL(audioBlob);
                     reader.onloadend = async () => {
                         const base64Audio = reader.result as string;
                         try {
-                            // const result = await analyzePronunciation(base64Audio, referenceText);
-                            // setAnalysisResult(result);
+                            const result = await analyzePronunciation({ audioDataUri: base64Audio, targetSentence: referenceText });
+                            setAnalysisResult(result);
                             onComplete();
                         } catch (e: any) {
                             setError(e.message || 'Failed to analyze pronunciation.');
@@ -121,6 +74,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
 
                 mediaRecorderRef.current.start();
                 setIsRecording(true);
+                setError(null);
 
             } catch (err) {
                 console.error("Error accessing microphone:", err);
@@ -131,7 +85,6 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                     description: 'Could not access microphone. Please ensure permissions are granted.',
                 });
             }
-            */
         }
     };
     
