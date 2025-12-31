@@ -36,7 +36,7 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, isUserLoading, userData } = useUser();
+  const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -122,7 +122,7 @@ export default function DashboardLayout({
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
               <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
-                  <Image src="/logo.png" alt="LinguaSphere Logo" width={40} height={40} />
+                  <Image src="/logo.png" alt="LinguaSphere Logo" width={50} height={50} />
                   <span className="">LinguaSphere</span>
               </Link>
           </div>
