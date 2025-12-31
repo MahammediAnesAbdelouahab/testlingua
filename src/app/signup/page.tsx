@@ -23,6 +23,8 @@ import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const signupSchema = z.object({
   displayName: z.string().min(2, "Name must be at least 2 characters"),
@@ -73,7 +75,15 @@ export default function SignupPage() {
         currentDayOffset: 0,
       };
 
-      await setDoc(userDocRef, newUser);
+      setDoc(userDocRef, newUser).catch((error) => {
+        console.error("Error creating user document:", error);
+        const permissionError = new FirestorePermissionError({
+          path: userDocRef.path,
+          operation: 'create',
+          requestResourceData: newUser,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
 
       toast({ title: "Account Created", description: "Welcome to LinguaSphere!" });
       router.push('/dashboard');
@@ -92,9 +102,9 @@ export default function SignupPage() {
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
-            <Image src="/logo.png" alt="LinguaSphere Logo" width={128} height={128} />
+            <Image src="/logo.png" alt="LinguaSphere Logo" width={200} height={200} />
           </div>
-          <CardTitle className="text-2xl font-headline">Create your account</CardTitle>
+          <CardTitle className="text-4xl font-bold font-headline text-primary tracking-tight">LinguaSphere</CardTitle>
           <CardDescription>
             Start your language learning journey today.
           </CardDescription>
