@@ -6,14 +6,13 @@ import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic, Loader2, Wand2, Star,
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { mockUser, mockDailyPaths } from '@/lib/data';
+import { mockUser, mockMicroLessons } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { DailyPath, AnalyzeSpeechAndProvideFeedbackOutput, MicroLesson } from '@/lib/types';
 import { analyzePronunciation } from '@/app/actions/pronunciation';
-import { getCachedLesson, getCachedPath } from '@/lib/lesson-cache';
 
 
 function PronunciationChunk({ referenceText, onComplete }: { referenceText: string, onComplete: () => void }) {
@@ -159,10 +158,13 @@ export default function LessonPage() {
   const searchParams = useSearchParams();
   const lessonId = params.lessonId as string;
   const pathDate = searchParams.get('path');
+  const dayOffset = searchParams.get('dayOffset');
 
-  const [lesson, setLesson] = useState<MicroLesson | null>(null);
-  const [pathLessons, setPathLessons] = useState<MicroLesson[]>([]);
-  const [pathLessonIndex, setPathLessonIndex] = useState(0);
+  // In a real app, this would be fetched from a service/API
+  const pathLessons = mockMicroLessons.filter(l => l.dayOffset === parseInt(dayOffset || '0') && l.cefrLevel === mockUser.cefrLevel);
+  const lesson = pathLessons.find(l => l.id === lessonId);
+  const pathLessonIndex = pathLessons.findIndex(l => l.id === lessonId);
+
 
   const [currentChunkIndex, setCurrentChunkIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -172,27 +174,8 @@ export default function LessonPage() {
   const [lessonCompleted, setLessonCompleted] = useState(false);
   const [pronunciationChunkCompleted, setPronunciationChunkCompleted] = useState(false);
 
-  useEffect(() => {
-    const foundLesson = getCachedLesson(lessonId);
-    
-    if (foundLesson) {
-        const cachedPath = getCachedPath() || [];
-        setLesson(foundLesson);
-        setPathLessons(cachedPath);
-        const lessonIndex = cachedPath.findIndex(l => l.id === lessonId);
-        if (lessonIndex !== -1) {
-            setPathLessonIndex(lessonIndex);
-        }
-    } else {
-        console.error("Lesson not found in cache or mock data.");
-        // Potentially show a "not found" message or redirect
-    }
-
-  }, [lessonId]);
-
-
   if (!lesson) {
-    return <div className="flex items-center justify-center h-full"><Loader2 className="animate-spin h-8 w-8"/></div>;
+    return <div className="flex items-center justify-center h-full"><Loader2 className="animate-spin h-8 w-8"/> Loading lesson...</div>;
   }
 
   const chunk = lesson.chunks[currentChunkIndex];
@@ -255,7 +238,7 @@ export default function LessonPage() {
                 <CardFooter>
                    {nextLessonId ? (
                          <Button className="w-full" asChild>
-                           <Link href={`/dashboard/learn/${nextLessonId}?path=${pathDate}`}>
+                           <Link href={`/dashboard/learn/${nextLessonId}?dayOffset=${dayOffset}`}>
                                 Next Lesson <ArrowRight className="ml-2 h-4 w-4" />
                             </Link>
                         </Button>

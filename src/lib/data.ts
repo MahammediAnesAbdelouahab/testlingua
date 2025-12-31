@@ -34,8 +34,7 @@ export let mockUser: User = {
     requiredScore: 70,
     lastScore: 85,
   },
-  currentDayOffset: 5,
-  dailyUnlockDate: "2024-07-23",
+  currentDayOffset: 0,
 };
 
 export const mockLeaderboard: Partial<User>[] = [
@@ -78,7 +77,7 @@ export const mockMicroLessons: MicroLesson[] = [
         chunks: [
             { type: 'text', content: 'An idiom is a phrase whose meaning is not obvious from the individual words. Today, we\'ll learn some common workplace idioms.' },
             { type: 'mcq', content: 'What does the idiom "get the ball rolling" mean?', options: ['Start a project', 'Play a game', 'Go on vacation'], answer: 'Start a project', explanation: 'It means to begin a process or activity.' },
-            { type: 'pronunciation', referenceText: 'We need to get the ball rolling on the new marketing campaign.' },
+            { type: 'pronunciation', referenceText: 'We need to get the ball rolling on the new marketing campaign.', hints: ["Focus on the 'o' sound in 'rolling'"], sttLanguageCode: "en-US" },
         ]
     },
     {
@@ -93,31 +92,34 @@ export const mockMicroLessons: MicroLesson[] = [
             { type: 'mcq', content: 'Complete the sentence: "Before we continue, let\'s make sure we are all ______."', options: ['reading the book', 'on the same page', 'in the same room'], answer: 'on the same page', explanation: 'This ensures everyone agrees and understands.' }
         ]
     },
+    // B1, Day 1
     {
-        id: 'b1_d0_comp',
+        id: 'b1_d1_vocab',
         cefrLevel: 'B1',
-        dayOffset: 0,
-        type: 'comprehension',
-        title: 'Reading a Business Email',
+        dayOffset: 1,
+        type: 'vocabulary',
+        title: 'Negotiation Phrases',
         estimatedMinutes: 5,
         chunks: [
-            { type: 'text', content: 'Read the email: "Hi Team, Just a reminder that the Q3 report is due this Friday. Let\'s touch base tomorrow to ensure we are on track. Best, Sarah"' },
-            { type: 'mcq', content: 'What does "touch base" mean in this email?', options: ['Play baseball', 'Talk briefly', 'Send a long report'], answer: 'Talk briefly', explanation: 'It means to make quick contact to get an update.' }
+            { type: 'text', content: 'Let\'s learn phrases for negotiation.' },
+            { type: 'mcq', content: 'Which phrase is best for proposing a compromise?', options: ['"That\'s my final offer."', '"How about we meet in the middle?"', '"I can\'t agree to that."'], answer: '"How about we meet in the middle?"', explanation: 'This phrase suggests finding a compromise.' },
+            { type: 'pronunciation', referenceText: 'Is there any room for negotiation on the price?', hints: ["'Negotiation' has 5 syllables: ne-go-ti-a-tion"], sttLanguageCode: "en-US" },
         ]
     },
     {
-        id: 'b1_d0_pron',
+        id: 'b1_d1_app',
         cefrLevel: 'B1',
-        dayOffset: 0,
-        type: 'pronunciation',
-        title: 'Pronouncing "Brainstorm"',
-        estimatedMinutes: 3,
+        dayOffset: 1,
+        type: 'application',
+        title: 'Using "Win-Win Situation"',
+        estimatedMinutes: 5,
         chunks: [
-            { type: 'text', content: 'Let\'s practice saying the word "brainstorm". It means to generate many ideas quickly.' },
-            { type: 'pronunciation', referenceText: 'Let\'s brainstorm some ideas for the new project.' },
+            { type: 'text', content: 'A "win-win situation" is a deal that is beneficial to both parties involved.' },
+            { type: 'mcq', content: 'If both companies profit from the merger, it is a ____.', options: ['tough break', 'win-win situation', 'zero-sum game'], answer: 'win-win situation', explanation: 'Both sides benefit, making it a "win-win".' }
         ]
     }
 ];
+
 
 export const mockCvProfile: CvProfile = {
   uid: 'user123',
@@ -269,8 +271,8 @@ export const mockDailyPaths: DailyPath[] = [
         uid: 'user123',
         date: new Date().toISOString().split('T')[0],
         cefrLevel: 'B1',
-        dayOffset: 5,
-        microLessonIds: ['b1_d0_vocab', 'b1_d0_comp', 'b1_d0_pron', 'b1_d0_app'], // Randomized order
+        dayOffset: 0,
+        microLessonIds: ['b1_d0_vocab', 'b1_d0_app'],
         status: 'unlocked',
         currentLessonIndex: 0,
         createdAt: new Date(),

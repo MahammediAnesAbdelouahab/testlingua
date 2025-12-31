@@ -37,7 +37,6 @@ export type User = {
   mood: "Positive" | "Neutral" | "Struggling";
   dailyUnlock?: DailyUnlock;
   currentDayOffset?: number;
-  dailyUnlockDate?: string;
 };
 
 export type LessonChunk = {
@@ -47,6 +46,8 @@ export type LessonChunk = {
   answer?: string;
   explanation?: string;
   referenceText?: string;
+  hints?: string[];
+  sttLanguageCode?: string;
 };
 
 export type MicroLesson = {
@@ -151,7 +152,7 @@ export type Certificate = {
 };
 
 export type PlacementTestQuestion = {
-  level: "A1" | "A2" "B1" | "B2" | "C1";
+  level: "A1" | "A2" | "B1" | "B2" | "C1";
   question: string;
   options: string[];
   answer: string;
