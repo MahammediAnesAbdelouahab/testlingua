@@ -21,7 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
 const signupSchema = z.object({
@@ -92,7 +92,7 @@ export default function SignupPage() {
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
-            <Image src="/logo.png" alt="LinguaSphere Logo" width={56} height={56} />
+            <Image src="/logo.png" alt="LinguaSphere Logo" width={72} height={72} />
           </div>
           <CardTitle className="text-2xl font-headline">Create your account</CardTitle>
           <CardDescription>

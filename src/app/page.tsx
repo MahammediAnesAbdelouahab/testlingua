@@ -11,12 +11,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
-import { useAuth } from "@/firebase";
+import { useAuth, useFirestore } from "@/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { doc, setDoc, getDoc } from "firebase/firestore";
 import type { User } from '@/lib/types';
 
 
@@ -101,7 +100,7 @@ export default function LoginPage() {
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
-            <Image src="/logo.png" alt="LinguaSphere Logo" width={56} height={56} />
+            <Image src="/logo.png" alt="LinguaSphere Logo" width={72} height={72} />
           </div>
           <CardTitle className="text-2xl font-headline">Welcome to LinguaSphere</CardTitle>
           <CardDescription>Enter your email below to login to your account</CardDescription>
