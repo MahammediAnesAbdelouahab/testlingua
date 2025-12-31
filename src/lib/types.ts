@@ -40,14 +40,6 @@ export type User = {
   dailyUnlockDate?: string;
 };
 
-export type PronunciationChunk = {
-  type: "pronunciation";
-  referenceText: string;
-  hints?: string[];
-  sttLanguageCode?: string;
-};
-
-
 export type LessonChunk = {
   type: "text" | "mcq" | "pronunciation";
   content?: string;
@@ -64,7 +56,7 @@ export type MicroLesson = {
   type: "vocabulary" | "pronunciation" | "comprehension" | "application";
   title: string;
   estimatedMinutes: number;
-  chunks: (LessonChunk | PronunciationChunk)[];
+  chunks: LessonChunk[];
 };
 
 export type DailyPath = {

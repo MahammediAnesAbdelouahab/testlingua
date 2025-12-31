@@ -4,4 +4,3 @@ config();
 import '@/ai/flows/weekly-mission-personalization.ts';
 import '@/ai/flows/lesson-chunk-generation.ts';
 import '@/ai/flows/cv-headline-suggestion.ts';
-import '@/ai/flows/pronunciation-analysis.ts';

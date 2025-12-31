@@ -11,74 +11,32 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { DailyPath, AnalyzeSpeechAndProvideFeedbackOutput } from '@/lib/types';
-import { analyzePronunciation } from '@/app/actions/pronunciation';
+import { DailyPath } from '@/lib/types';
 
 function PronunciationChunk({ referenceText, onComplete }: { referenceText: string, onComplete: () => void }) {
     const [isRecording, setIsRecording] = useState(false);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
-    const [analysisResult, setAnalysisResult] = useState<AnalyzeSpeechAndProvideFeedbackOutput | null>(null);
     const [error, setError] = useState<string | null>(null);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
     const { toast } = useToast();
 
-    const handleStartRecording = async () => {
-        setAnalysisResult(null);
-        setError(null);
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorderRef.current = new MediaRecorder(stream);
-            mediaRecorderRef.current.ondataavailable = (event) => {
-                audioChunksRef.current.push(event.data);
-            };
-            mediaRecorderRef.current.onstop = handleStopRecording;
-            audioChunksRef.current = [];
-            mediaRecorderRef.current.start();
-            setIsRecording(true);
-        } catch (err) {
-            console.error("Error accessing microphone:", err);
-            toast({
-                variant: "destructive",
-                title: "Microphone Access Denied",
-                description: "Please enable microphone permissions in your browser settings.",
-            });
-        }
-    };
-
-    const handleStopRecording = async () => {
-        if (mediaRecorderRef.current) {
-            mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
-        }
-        setIsRecording(false);
-        setIsAnalyzing(true);
-        
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-
-        // Convert Blob to Data URI
-        const reader = new FileReader();
-        reader.readAsDataURL(audioBlob);
-        reader.onloadend = async () => {
-            const base64Audio = reader.result as string;
-            try {
-                const result = await analyzePronunciation({
-                    audioDataUri: base64Audio,
-                    targetSentence: referenceText,
-                });
-                setAnalysisResult(result);
-                onComplete(); // Mark as completable
-            } catch (e: any) {
-                console.error(e);
-                setError(e.message || "Failed to analyze pronunciation. Please try again.");
-                toast({
-                    variant: "destructive",
-                    title: "Analysis Failed",
-                    description: e.message || "An unknown error occurred.",
-                });
-            } finally {
+    // Mock analysis
+    const handleStartRecording = () => {
+        setIsRecording(true);
+        setTimeout(() => {
+            setIsRecording(false);
+            setIsAnalyzing(true);
+            setTimeout(() => {
+                // This simulates the analysis and marks the chunk as completable
+                onComplete();
                 setIsAnalyzing(false);
-            }
-        };
+                toast({
+                    title: "Practice Complete",
+                    description: "In a real scenario, you would get feedback here.",
+                });
+            }, 1500);
+        }, 3000); // Record for 3 seconds
     };
 
     return (
@@ -89,55 +47,18 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
             <Button
                 size="icon"
                 className={cn("rounded-full h-20 w-20 transition-all", isRecording && "bg-red-500 hover:bg-red-600 scale-110")}
-                onClick={isRecording ? () => mediaRecorderRef.current?.stop() : handleStartRecording}
-                disabled={isAnalyzing}
+                onClick={handleStartRecording}
+                disabled={isRecording || isAnalyzing}
             >
                 {isAnalyzing ? <Loader2 className="h-8 w-8 animate-spin" /> : <Mic className="h-8 w-8" />}
                 <span className="sr-only">{isRecording ? "Stop Recording" : "Start Recording"}</span>
             </Button>
             
-            {error && (
-                <Alert variant="destructive">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
-                </Alert>
-            )}
-
-            {analysisResult && (
-                <Card className="w-full text-left">
-                    <CardHeader>
-                        <CardTitle className="font-headline text-xl">Feedback</CardTitle>
-                        <CardDescription>{analysisResult.overallFeedback}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center justify-around">
-                            <div className="text-center">
-                                <p className="text-sm text-muted-foreground">Your Score</p>
-                                <p className="text-4xl font-bold text-primary">{analysisResult.score}</p>
-                            </div>
-                             <div className="text-center">
-                                <p className="text-sm text-muted-foreground">Transcript</p>
-                                <p className="font-mono text-sm p-2 bg-muted rounded-md">{analysisResult.transcript || "..."}</p>
-                            </div>
-                        </div>
-
-                        <div>
-                            <h4 className="font-semibold mb-2">Word Analysis:</h4>
-                            <div className="flex flex-wrap gap-x-2 gap-y-1">
-                                {analysisResult.words.map((word, index) => (
-                                    <span key={index} className={cn(
-                                        "text-lg font-medium p-1 rounded-md",
-                                        word.isCorrect ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800 line-through"
-                                    )}>
-                                        {word.word}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
+            <Alert variant="default" className="mt-4">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Feature Disabled</AlertTitle>
+                <AlertDescription>Pronunciation analysis is temporarily disabled due to a model access issue. This is a mock interaction.</AlertDescription>
+            </Alert>
         </div>
     )
 }
@@ -149,9 +70,6 @@ export default function LessonPage() {
   const lessonId = params.lessonId as string;
   const pathDate = searchParams.get('path');
 
-  // Find the daily path and the current lesson's index within it
-  // This part now needs to adapt to AI-generated lessons, so we simplify.
-  // We assume the lesson data is passed or fetched differently.
   const [lesson, setLesson] = useState<MicroLesson | null>(null);
   const [dailyPath, setDailyPath] = useState<DailyPath | null>(null);
   const [pathLessonIndex, setPathLessonIndex] = useState(0);
@@ -165,8 +83,6 @@ export default function LessonPage() {
   const [pronunciationChunkCompleted, setPronunciationChunkCompleted] = useState(false);
 
   useEffect(() => {
-    // This is a simplified logic for the AI-powered flow.
-    // In a real app, you'd fetch the lesson or have it in a state management library.
     const currentPath = mockDailyPaths.find(p => p.uid === mockUser.uid && p.date === pathDate);
     if (currentPath) {
         const foundLesson = mockMicroLessons.find(l => l.id === lessonId);
@@ -176,40 +92,16 @@ export default function LessonPage() {
             setLesson(foundLesson);
             setDailyPath(currentPath);
             setPathLessonIndex(lessonIndex);
+        } else {
+             notFound();
         }
     } else {
-        // Fallback for AI generated lessons that aren't in mockDailyPaths
-        const tempLesson: MicroLesson = {
-            id: lessonId,
-            cefrLevel: 'B1',
-            dayOffset: 0,
-            type: 'application',
-            title: 'AI Generated Lesson',
-            estimatedMinutes: 5,
-            chunks: [{type: 'text', content: 'Loading lesson...'}] // Placeholder
-        };
-        // In a real app, you'd fetch the specific lesson content here
-        // For now, we find it from the mock data as a fallback.
-        const foundLesson = mockMicroLessons.find(l => l.id === lessonId);
-        setLesson(foundLesson || tempLesson);
-        // Create a dummy path
-        setDailyPath({
-            uid: mockUser.uid,
-            date: pathDate!,
-            cefrLevel: 'B1',
-            dayOffset: mockUser.currentDayOffset || 0,
-            microLessonIds: [lessonId],
-            status: 'in_progress',
-            currentLessonIndex: 0,
-            createdAt: new Date(),
-        });
-        setPathLessonIndex(0);
+        notFound();
     }
   }, [lessonId, pathDate]);
 
 
   if (!lesson || !dailyPath) {
-    // You can show a loading skeleton here
     return <div>Loading...</div>;
   }
 
@@ -266,7 +158,7 @@ export default function LessonPage() {
             <Card className="w-full max-w-md">
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">Daily Path Complete!</CardTitle>
-                    <CardDescription>You finished all AI-generated lessons for today.</CardDescription>
+                    <CardDescription>You finished all lessons for today.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />

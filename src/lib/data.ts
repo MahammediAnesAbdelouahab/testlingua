@@ -1,6 +1,6 @@
 
 
-import type { User, CvProfile, Certificate, UserStats, PlacementTestQuestion, MicroLesson, DailyPath, DailyResult } from './types';
+import type { User, Progress, CvProfile, Certificate, UserStats, PlacementTestQuestion, MicroLesson, DailyPath, DailyResult } from './types';
 
 export let mockUser: User = {
   uid: 'user123',
@@ -61,6 +61,11 @@ export let mockUserStats: UserStats = {
     affectiveFilterIndex: 78,
 }
 
+export let mockProgress: Progress[] = [
+    {id: 'prog1', uid: 'user123', lessonId: 'b1_d0_vocab', completed: true, score: 100, updatedAt: new Date() },
+    {id: 'prog2', uid: 'user123', lessonId: 'b1_d0_app', completed: false, score: 0, updatedAt: new Date() }
+];
+
 export const mockMicroLessons: MicroLesson[] = [
     // B1, Day 0
     {
@@ -73,7 +78,7 @@ export const mockMicroLessons: MicroLesson[] = [
         chunks: [
             { type: 'text', content: 'An idiom is a phrase whose meaning is not obvious from the individual words. Today, we\'ll learn some common workplace idioms.' },
             { type: 'mcq', content: 'What does the idiom "get the ball rolling" mean?', options: ['Start a project', 'Play a game', 'Go on vacation'], answer: 'Start a project', explanation: 'It means to begin a process or activity.' },
-            { type: 'pronunciation', referenceText: 'We need to get the ball rolling on the new marketing campaign.', sttLanguageCode: 'en-US' },
+            { type: 'pronunciation', referenceText: 'We need to get the ball rolling on the new marketing campaign.' },
         ]
     },
     {
@@ -109,7 +114,7 @@ export const mockMicroLessons: MicroLesson[] = [
         estimatedMinutes: 3,
         chunks: [
             { type: 'text', content: 'Let\'s practice saying the word "brainstorm". It means to generate many ideas quickly.' },
-            { type: 'pronunciation', referenceText: 'Let\'s brainstorm some ideas for the new project.', sttLanguageCode: 'en-US' },
+            { type: 'pronunciation', referenceText: 'Let\'s brainstorm some ideas for the new project.' },
         ]
     }
 ];

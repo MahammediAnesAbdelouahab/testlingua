@@ -6,9 +6,10 @@ import { mockUser, mockMicroLessons } from '@/lib/data';
 import { mockCultureProgress, mockCulturalCapsules } from '@/lib/culture-data';
 import { DashboardHeroCard } from '@/components/dashboard-hero-card';
 import { DashboardModuleCard } from '@/components/dashboard-module-card';
+import { mockProgress } from '@/lib/data';
 
 export default function DashboardPage() {
-  const easeProgress = 0; // Placeholder as mockProgress is removed
+  const easeProgress = mockProgress.filter(p => p.completed).length;
   const easeTotal = mockMicroLessons.length;
   const cultureProgress = mockCultureProgress.filter((p) => p.status === 'completed').length;
   const cultureTotal = mockCulturalCapsules.length;
