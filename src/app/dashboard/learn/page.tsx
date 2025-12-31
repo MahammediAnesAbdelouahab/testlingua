@@ -6,85 +6,65 @@ import { Target, Lock, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockUser } from '@/lib/data';
+import { mockUser, mockDailyPaths, mockMicroLessons } from '@/lib/data';
 import type { DailyPath, MicroLesson } from '@/lib/types';
 import { format } from 'date-fns';
-import { generateLessonChunks } from '@/ai/flows/lesson-chunk-generation';
 import { useToast } from '@/hooks/use-toast';
 
 export default function LearnPage() {
     const { toast } = useToast();
     const today = new Date();
-    
-    // State to hold the AI-generated path
+    const todayStr = today.toISOString().split('T')[0];
+
     const [dailyPath, setDailyPath] = useState<DailyPath | null>(null);
     const [lessons, setLessons] = useState<MicroLesson[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    
+
     // In a real app, this logic would be more robust.
     const isLocked = !mockUser.dailyUnlock?.unlocked;
 
     useEffect(() => {
-        const fetchOrGeneratePath = async () => {
+        const loadMockPath = () => {
             if (isLocked) {
                 setIsLoading(false);
                 return;
             }
 
             try {
-                // For this example, we generate a new path every time.
-                // In a real app, you would check if a path for today already exists in your database.
-                const generated = await generateLessonChunks({
-                    topic: 'Business English Idioms',
-                    level: mockUser.cefrLevel || 'B1',
-                    chunkCount: 4,
-                });
-                
-                if (!generated.chunks || generated.chunks.length === 0) {
-                    throw new Error("AI failed to generate lessons.");
+                // Find today's path from mock data
+                const path = mockDailyPaths.find(p => p.date === todayStr);
+
+                if (path) {
+                    const pathLessons = path.microLessonIds
+                        .map(id => mockMicroLessons.find(l => l.id === id))
+                        .filter((l): l is MicroLesson => !!l);
+                    
+                    if (pathLessons.length > 0) {
+                        setDailyPath(path);
+                        setLessons(pathLessons);
+                    } else {
+                        throw new Error("Lessons for today's path not found in mock data.");
+                    }
+                } else {
+                     // For demonstration, if no path exists for today, we just show an empty state.
+                     // In a real app you might generate one.
                 }
-
-                // Convert AI chunks into MicroLesson format
-                const newLessons: MicroLesson[] = generated.chunks.map((chunk, index) => ({
-                    id: `ai-gen-${today.getTime()}-${index}`,
-                    cefrLevel: mockUser.cefrLevel || 'B1',
-                    dayOffset: mockUser.currentDayOffset || 0,
-                    type: index % 2 === 0 ? 'vocabulary' : 'application',
-                    title: `AI Lesson: ${chunk.content?.substring(0, 20)}...` || `AI Lesson ${index + 1}`,
-                    estimatedMinutes: 3,
-                    chunks: [chunk]
-                }));
-                
-                const newPath: DailyPath = {
-                    uid: mockUser.uid,
-                    date: today.toISOString().split('T')[0],
-                    cefrLevel: mockUser.cefrLevel || 'B1',
-                    dayOffset: mockUser.currentDayOffset || 0,
-                    microLessonIds: newLessons.map(l => l.id),
-                    status: 'unlocked',
-                    currentLessonIndex: 0,
-                    createdAt: new Date(),
-                };
-                
-                setLessons(newLessons);
-                setDailyPath(newPath);
-
-            } catch (e) {
-                console.error("Failed to generate lesson path:", e);
-                setError("Could not generate your daily lesson path. Please try again later.");
+            } catch (e: any) {
+                console.error("Failed to load mock lesson path:", e);
+                setError("Could not load your daily lesson path. Please try again later.");
                 toast({
                     variant: 'destructive',
-                    title: 'Lesson Generation Failed',
-                    description: 'There was an error creating your lessons for today.'
+                    title: 'Lesson Loading Failed',
+                    description: 'There was an error loading your lessons for today.'
                 });
             } finally {
                 setIsLoading(false);
             }
         };
 
-        fetchOrGeneratePath();
-    }, [isLocked, mockUser.cefrLevel, mockUser.currentDayOffset, toast]);
+        loadMockPath();
+    }, [isLocked, todayStr, toast]);
 
     const renderStatusCard = () => {
         if (isLoading) {
@@ -92,9 +72,9 @@ export default function LearnPage() {
                 <Card>
                     <CardHeader className="text-center">
                         <Loader2 className="mx-auto h-12 w-12 text-muted-foreground animate-spin" />
-                        <CardTitle>Generating Your Daily Path...</CardTitle>
+                        <CardTitle>Loading Your Daily Path...</CardTitle>
                          <CardDescription>
-                           Our AI is creating personalized lessons just for you.
+                           Getting lessons ready for you.
                          </CardDescription>
                     </CardHeader>
                 </Card>
@@ -108,7 +88,7 @@ export default function LearnPage() {
                         <AlertCircle className="mx-auto h-12 w-12" />
                         <CardTitle>{error}</CardTitle>
                          <CardDescription className="text-destructive-foreground/80">
-                           We couldn't create your lessons. Please refresh the page or check back soon.
+                           We couldn't load your lessons. Please refresh the page or check back soon.
                          </CardDescription>
                     </CardHeader>
                 </Card>
@@ -165,7 +145,7 @@ export default function LearnPage() {
         return (
             <Card className="border-primary/50">
                 <CardHeader>
-                    <CardTitle className="font-headline">Your AI-Generated Daily Path</CardTitle>
+                    <CardTitle className="font-headline">Your Daily Path</CardTitle>
                     <CardDescription>
                         {lessons.length} lessons ready for you • ~{totalEstimatedTime} mins • 2 quiz attempt(s) left
                     </CardDescription>
@@ -176,7 +156,7 @@ export default function LearnPage() {
                              <Card key={lesson!.id} className="bg-background/50">
                                 <CardHeader>
                                     <CardTitle className="text-base">Lesson {index + 1}</CardTitle>
-                                    <CardDescription className="text-xs capitalize">{lesson.chunks[0].type}</CardDescription>
+                                    <CardDescription className="text-xs capitalize">{lesson.type}</CardDescription>
                                 </CardHeader>
                             </Card>
                         ))}

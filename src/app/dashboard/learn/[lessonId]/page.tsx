@@ -38,60 +38,45 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
     const audioChunksRef = useRef<Blob[]>([]);
     const { toast } = useToast();
 
+    // Mock analysis result
+    const mockAnalysis: PronunciationAnalysisOutput = {
+        pronunciationFeedback: "Good effort! Try to pronounce 'marketing' with a clearer 'r' sound.",
+        fluencyScore: 0.8,
+        accuracyScore: 0.9,
+        suggestedCorrection: "We need to get the ball rolling on the new marketing campaign.",
+        recognizedText: "We need to get the ball rolling on the new marketing campaign.",
+        score: 85,
+        overallFeedback: "Great job, your pronunciation was very clear!",
+        transcript: "We need to get the ball rolling on the new marketing campaign.",
+        words: [
+            { word: "We", isCorrect: true },
+            { word: "need", isCorrect: true },
+            { word: "to", isCorrect: true },
+            { word: "get", isCorrect: true },
+            { word: "the", isCorrect: true },
+            { word: "ball", isCorrect: true },
+            { word: "rolling", isCorrect: true },
+            { word: "on", isCorrect: true },
+            { word: "the", isCorrect: true },
+            { word: "new", isCorrect: true },
+            { word: "marketing", isCorrect: false },
+            { word: "campaign.", isCorrect: true }
+        ]
+    };
+
     const handleRecordToggle = async () => {
         if (isRecording) {
             mediaRecorderRef.current?.stop();
             setIsRecording(false);
             setIsProcessing(true);
         } else {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorderRef.current = new MediaRecorder(stream);
-                audioChunksRef.current = [];
-
-                mediaRecorderRef.current.ondataavailable = (event) => {
-                    audioChunksRef.current.push(event.data);
-                };
-
-                mediaRecorderRef.current.onstop = async () => {
-                    const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-                    const reader = new FileReader();
-                    reader.readAsDataURL(audioBlob);
-                    reader.onloadend = async () => {
-                        const base64Audio = reader.result as string;
-                        try {
-                           const result = await analyzePronunciation(base64Audio, referenceText);
-                           setAnalysisResult(result);
-                           onComplete(); // Notify parent that analysis is done
-                        } catch (e) {
-                            console.error(e);
-                            setError('Sorry, something went wrong while analyzing your speech. Please try again.');
-                            toast({
-                                variant: 'destructive',
-                                title: 'Analysis Failed',
-                                description: 'Could not process your pronunciation recording.',
-                            });
-                        } finally {
-                            setIsProcessing(false);
-                        }
-                    };
-                    stream.getTracks().forEach(track => track.stop()); // Stop microphone
-                };
-
-                mediaRecorderRef.current.start();
-                setIsRecording(true);
-                setAnalysisResult(null);
-                setError(null);
-
-            } catch (err) {
-                console.error("Error accessing microphone:", err);
-                setError("Microphone access was denied. Please enable it in your browser settings to use this feature.");
-                toast({
-                    variant: 'destructive',
-                    title: 'Microphone Access Denied',
-                    description: 'Please enable microphone permissions.',
-                });
-            }
+             // For now, we immediately go to processing and use mock data.
+            setIsProcessing(true);
+            setTimeout(() => {
+                setAnalysisResult(mockAnalysis);
+                onComplete();
+                setIsProcessing(false);
+            }, 1500); // Simulate network delay
         }
     };
     
@@ -101,6 +86,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
     };
 
     if (analysisResult && analysisResult.score) {
+        const scoreColor = analysisResult.score > 80 ? 'bg-green-500' : analysisResult.score > 60 ? 'bg-yellow-500' : 'bg-red-500';
         return (
             <div className="flex flex-col items-center gap-4 w-full">
                 <CardTitle>Your Results</CardTitle>
@@ -108,7 +94,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                     <p className='text-6xl font-bold'>{analysisResult.score}</p>
                     <p className='text-xl text-muted-foreground'>/ 100</p>
                 </div>
-                <Progress value={analysisResult.score} className="w-full" />
+                <Progress value={analysisResult.score} className="w-full [&>*]:bg-green-500" />
                 
                 <Card className="w-full bg-secondary/50">
                     <CardHeader>
@@ -124,7 +110,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                             <p className="text-sm text-muted-foreground italic">"{analysisResult.transcript}"</p>
                         </div>
 
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1">
                             {analysisResult.words?.map((word, index) => (
                                 <Badge key={index} variant={word.isCorrect ? 'default' : 'destructive'} className="text-base font-normal">
                                     {word.word}
