@@ -11,14 +11,12 @@ import type { MicroLesson } from '@/lib/types';
 import { format } from 'date-fns';
 import { generateLessonChunks } from '@/ai/flows/lesson-chunk-generation';
 import { useToast } from '@/hooks/use-toast';
-
-// Store generated lessons to avoid re-generating on re-renders
-let generatedLessonsCache: MicroLesson[] | null = null;
+import { setCachedPath } from '@/lib/lesson-cache';
 
 export default function LearnPage() {
     const today = new Date();
     const { toast } = useToast();
-    const [lessons, setLessons] = useState<MicroLesson[] | null>(generatedLessonsCache);
+    const [lessons, setLessons] = useState<MicroLesson[] | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
     // In a real app, this logic would be more robust.
@@ -26,10 +24,6 @@ export default function LearnPage() {
 
     useEffect(() => {
         async function getLessons() {
-            if (generatedLessonsCache) {
-                setLessons(generatedLessonsCache);
-                return;
-            }
             setIsLoading(true);
             try {
                 const response = await generateLessonChunks({
@@ -48,7 +42,7 @@ export default function LearnPage() {
                         estimatedMinutes: 3,
                         chunks: [chunk],
                     }));
-                    generatedLessonsCache = newLessons;
+                    setCachedPath(newLessons); // Cache the generated lessons
                     setLessons(newLessons);
                 }
             } catch (error) {
@@ -63,8 +57,12 @@ export default function LearnPage() {
             }
         }
         if(!isLocked) {
-            getLessons();
+            // Avoid re-fetching if we already have lessons
+            if (!lessons) {
+               getLessons();
+            }
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isLocked, toast]);
 
 

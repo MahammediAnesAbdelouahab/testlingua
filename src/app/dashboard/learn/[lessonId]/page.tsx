@@ -6,13 +6,15 @@ import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic, Loader2, Wand2, Star,
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { mockUser, mockDailyPaths, mockMicroLessons } from '@/lib/data';
+import { mockUser, mockDailyPaths } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { DailyPath, AnalyzeSpeechAndProvideFeedbackOutput, MicroLesson } from '@/lib/types';
 import { analyzePronunciation } from '@/app/actions/pronunciation';
+import { getCachedLesson, getCachedPath } from '@/lib/lesson-cache';
+
 
 function PronunciationChunk({ referenceText, onComplete }: { referenceText: string, onComplete: () => void }) {
     const [isRecording, setIsRecording] = useState(false);
@@ -159,7 +161,7 @@ export default function LessonPage() {
   const pathDate = searchParams.get('path');
 
   const [lesson, setLesson] = useState<MicroLesson | null>(null);
-  const [dailyPath, setDailyPath] = useState<DailyPath | null>(null);
+  const [pathLessons, setPathLessons] = useState<MicroLesson[]>([]);
   const [pathLessonIndex, setPathLessonIndex] = useState(0);
 
   const [currentChunkIndex, setCurrentChunkIndex] = useState(0);
@@ -171,34 +173,22 @@ export default function LessonPage() {
   const [pronunciationChunkCompleted, setPronunciationChunkCompleted] = useState(false);
 
   useEffect(() => {
-    // This is a simplified version for the AI-generated lessons.
-    // In a real app, you'd fetch the lesson details from a state management library or context.
-    const currentPath = mockDailyPaths.find(p => p.uid === mockUser.uid && p.date === new Date().toISOString().split('T')[0]);
-    const foundLesson = mockMicroLessons.find(l => l.id === lessonId);
-
+    const foundLesson = getCachedLesson(lessonId);
+    
     if (foundLesson) {
+        const cachedPath = getCachedPath() || [];
         setLesson(foundLesson);
-        if (currentPath) {
-             setDailyPath(currentPath);
-             const lessonIndex = currentPath.microLessonIds.indexOf(lessonId);
-             setPathLessonIndex(lessonIndex);
+        setPathLessons(cachedPath);
+        const lessonIndex = cachedPath.findIndex(l => l.id === lessonId);
+        if (lessonIndex !== -1) {
+            setPathLessonIndex(lessonIndex);
         }
     } else {
-        // Fallback for AI-generated lessons that are not in mock data
-        // A proper implementation would use a global state (like Zustand or Redux) to hold the AI-generated path
-        console.warn("Lesson not found in mock data, assuming it's an AI-generated lesson.");
-        setLesson({
-            id: lessonId,
-            cefrLevel: 'B1',
-            dayOffset: 0,
-            type: 'vocabulary',
-            title: 'AI Generated Lesson',
-            estimatedMinutes: 5,
-            chunks: [{type: 'text', content: 'Loading lesson...'}]
-        });
+        console.error("Lesson not found in cache or mock data.");
+        // Potentially show a "not found" message or redirect
     }
 
-  }, [lessonId, pathDate]);
+  }, [lessonId]);
 
 
   if (!lesson) {
@@ -209,9 +199,8 @@ export default function LessonPage() {
   const chunkProgress = ((currentChunkIndex + 1) / lesson.chunks.length) * 100;
   const isLastChunk = currentChunkIndex === lesson.chunks.length - 1;
   
-  // This logic is simplified for AI generation.
-  const isLastLessonInPath = !dailyPath || pathLessonIndex === dailyPath.microLessonIds.length - 1;
-  const nextLessonId = dailyPath && !isLastLessonInPath ? dailyPath.microLessonIds[pathLessonIndex + 1] : null;
+  const isLastLessonInPath = pathLessonIndex === pathLessons.length - 1;
+  const nextLessonId = !isLastLessonInPath ? pathLessons[pathLessonIndex + 1]?.id : null;
 
 
   const handleNext = () => {
@@ -221,7 +210,6 @@ export default function LessonPage() {
     setPronunciationChunkCompleted(false);
 
     if (isLastChunk) {
-        // Since path can be AI generated and not in mock data, we simplify the completion logic.
         setLessonCompleted(true);
     } else {
       setCurrentChunkIndex(currentChunkIndex + 1);
@@ -265,9 +253,17 @@ export default function LessonPage() {
                     <p className="text-lg">Great work! You earned 10 XP.</p>
                 </CardContent>
                 <CardFooter>
-                    <Button className="w-full" asChild>
-                       <Link href="/dashboard/learn">Back to Learn</Link>
-                    </Button>
+                   {nextLessonId ? (
+                         <Button className="w-full" asChild>
+                           <Link href={`/dashboard/learn/${nextLessonId}?path=${pathDate}`}>
+                                Next Lesson <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
+                    ) : (
+                        <Button className="w-full" asChild>
+                           <Link href="/dashboard/learn">Back to Learn</Link>
+                        </Button>
+                    )}
                 </CardFooter>
             </Card>
         </div>
@@ -278,13 +274,13 @@ export default function LessonPage() {
     <div className="flex flex-col items-center p-4">
       <div className="w-full max-w-2xl">
         <div className="mb-4 space-y-3">
-           {dailyPath && (
+           {pathLessons.length > 0 && (
             <div className="space-y-1">
                 <div className="flex justify-between text-sm font-medium text-muted-foreground">
                     <span>Daily Path Progress</span>
-                    <span>Lesson {pathLessonIndex + 1} of {dailyPath.microLessonIds.length}</span>
+                    <span>Lesson {pathLessonIndex + 1} of {pathLessons.length}</span>
                 </div>
-                <Progress value={((pathLessonIndex + 1) / dailyPath.microLessonIds.length) * 100} />
+                <Progress value={((pathLessonIndex + 1) / pathLessons.length) * 100} />
             </div>
            )}
 
