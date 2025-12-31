@@ -8,11 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { mockCvProfile } from '@/lib/data';
-import { PlusCircle, Trash2, Wand2 } from 'lucide-react';
+import { PlusCircle, Trash2, Wand2, Download } from 'lucide-react';
 import { suggestCvHeadline } from '@/ai/flows/cv-headline-suggestion';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { Separator } from '@/components/ui/separator';
+import { generateAndDownloadDoc } from '@/lib/cv-exporter';
 
 const educationSchema = z.object({
     school: z.string().min(1, 'School name is required'),
@@ -116,6 +117,15 @@ export function CvForm() {
     } finally {
       setIsSuggesting(false);
     }
+  }
+
+  function handleExport() {
+    const data = form.getValues();
+    generateAndDownloadDoc(data);
+    toast({
+        title: "Exporting CV",
+        description: "Your CV is being generated and will be downloaded shortly."
+    });
   }
 
   function onSubmit(data: CvProfileFormValues) {
@@ -239,7 +249,13 @@ export function CvForm() {
         </div>
 
 
-        <Button type="submit">Save Profile</Button>
+        <div className="flex gap-4">
+            <Button type="submit">Save Profile</Button>
+            <Button type="button" variant="secondary" onClick={handleExport}>
+                <Download className="mr-2 h-4 w-4" />
+                Export as .docx
+            </Button>
+        </div>
       </form>
     </Form>
   );
