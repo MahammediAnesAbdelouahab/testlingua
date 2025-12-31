@@ -4,10 +4,9 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { mockUserStats } from "@/lib/data";
 import { useUser } from "@/context/user-context";
-import { CheckCircle, Edit, Shield, Target, BookOpen, HelpCircle } from "lucide-react";
+import { Edit, HelpCircle, BookOpen, Target } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -145,7 +144,7 @@ export default function ProfilePage() {
                         </div>
                         <Switch
                             id="xr-updates"
-                            checked={user.wantsXrUpdates}
+                            checked={!!user.wantsXrUpdates}
                             onCheckedChange={handleXrToggle}
                         />
                     </div>
