@@ -10,18 +10,13 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { InterviewQuestionSchema } from '@/lib/types';
 
 const InterviewQuestionGenerationInputSchema = z.object({
   jobTitle: z.string().describe('The target job title for the interview.'),
   field: z.string().describe('The industry or field of the job.'),
 });
 export type InterviewQuestionGenerationInput = z.infer<typeof InterviewQuestionGenerationInputSchema>;
-
-export const InterviewQuestionSchema = z.object({
-  type: z.enum(['Behavioral', 'Technical', 'Situational']).describe('The type of the interview question.'),
-  question: z.string().describe('The interview question text.'),
-});
-export type InterviewQuestion = z.infer<typeof InterviewQuestionSchema>;
 
 const InterviewQuestionGenerationOutputSchema = z.object({
   questions: z.array(InterviewQuestionSchema).describe('A list of 5-7 generated interview questions.'),

@@ -9,9 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Loader2, ArrowRight } from 'lucide-react';
-import { generateInterviewQuestions, InterviewQuestion } from '@/ai/flows/interview-question-generation';
+import { generateInterviewQuestions } from '@/ai/flows/interview-question-generation';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from './ui/badge';
+import type { InterviewQuestion } from '@/lib/types';
+
 
 const formSchema = z.object({
   jobTitle: z.string().min(2, { message: 'Job title must be at least 2 characters.' }),

@@ -1,4 +1,4 @@
-
+import { z } from 'zod';
 
 export type WeeklyMission = {
   weekId: string;
@@ -169,6 +169,13 @@ export type UserStats = {
     cognitiveLoadIndex: number;
     affectiveFilterIndex: number;
 };
+
+export const InterviewQuestionSchema = z.object({
+  type: z.enum(['Behavioral', 'Technical', 'Situational']).describe('The type of the interview question.'),
+  question: z.string().describe('The interview question text.'),
+});
+export type InterviewQuestion = z.infer<typeof InterviewQuestionSchema>;
+
 
 // Types from AI flows
 import type {
