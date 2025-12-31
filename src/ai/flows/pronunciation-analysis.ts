@@ -65,8 +65,8 @@ const pronunciationAnalysisFlow = ai.defineFlow(
     outputSchema: PronunciationAnalysisOutputSchema,
   },
   async input => {
-    // Use the default model which supports audio input.
-    const {output} = await prompt(input);
+    // Use a model that supports audio input.
+    const {output} = await prompt(input, {model: googleAI.model('gemini-1.5-flash')});
     return output!;
   }
 );
