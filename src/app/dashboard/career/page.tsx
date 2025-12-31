@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import { InterviewPrep } from '@/components/interview-prep';
 
 export default function CareerPage() {
     const { toast } = useToast();
@@ -79,7 +80,7 @@ export default function CareerPage() {
                 <TabsList className="grid w-full grid-cols-3 md:w-[600px]">
                     <TabsTrigger value="cv-builder"> <FileText className="mr-2"/>CV Builder</TabsTrigger>
                     <TabsTrigger value="certificates"><Award className="mr-2"/>My Certificates</TabsTrigger>
-                    <TabsTrigger value="interview-prep" disabled><Briefcase className="mr-2"/>Interview Prep</TabsTrigger>
+                    <TabsTrigger value="interview-prep"><Briefcase className="mr-2"/>Interview Prep</TabsTrigger>
                 </TabsList>
                 <TabsContent value="cv-builder">
                     <Card>
@@ -123,6 +124,19 @@ export default function CareerPage() {
                            ) : (
                             <p className="text-center text-muted-foreground py-8">You haven&apos;t earned any certificates yet.</p>
                            )}
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+                 <TabsContent value="interview-prep">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline">AI Interview Prep</CardTitle>
+                            <CardDescription>
+                                Simulate a job interview and get practice questions from an AI.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <InterviewPrep />
                         </CardContent>
                     </Card>
                 </TabsContent>
