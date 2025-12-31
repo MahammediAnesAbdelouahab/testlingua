@@ -1,115 +1,25 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { Target, Lock, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
+import { Target, Lock, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockUser } from '@/lib/data';
-import type { DailyPath, MicroLesson, LessonChunk } from '@/lib/types';
+import { mockUser, mockDailyPaths, mockMicroLessons } from '@/lib/data';
+import type { DailyPath, MicroLesson } from '@/lib/types';
 import { format } from 'date-fns';
-import { useToast } from '@/hooks/use-toast';
-import { generateLessonChunks, LessonChunkGenerationOutput } from '@/ai/flows/lesson-chunk-generation';
 
 export default function LearnPage() {
-    const { toast } = useToast();
     const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
-
-    const [dailyPath, setDailyPath] = useState<DailyPath | null>(null);
-    const [lessons, setLessons] = useState<MicroLesson[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
+    // This will find the mock path for today. In a real app, you'd fetch this.
+    const dailyPath: DailyPath | undefined = mockDailyPaths.find(p => p.uid === mockUser.uid);
+    const lessons: (MicroLesson | undefined)[] = dailyPath ? dailyPath.microLessonIds.map(id => mockMicroLessons.find(l => l.id === id)) : [];
+    
     // In a real app, this logic would be more robust.
     const isLocked = !mockUser.dailyUnlock?.unlocked;
 
-    useEffect(() => {
-        const generateAndSetLessons = async () => {
-            if (isLocked) {
-                setIsLoading(false);
-                return;
-            }
-
-            try {
-                const generatedData: LessonChunkGenerationOutput = await generateLessonChunks({
-                    topic: "Business English Idioms",
-                    level: mockUser.cefrLevel || 'B1',
-                    chunkCount: 4,
-                });
-                
-                const newLessons: MicroLesson[] = generatedData.chunks.map((chunk, index): MicroLesson => ({
-                    id: `gen_${todayStr}_${index}`,
-                    cefrLevel: mockUser.cefrLevel || 'B1',
-                    dayOffset: mockUser.currentDayOffset || 0,
-                    type: index % 2 === 0 ? 'vocabulary' : 'application', // Alternate lesson types
-                    title: `AI Lesson: ${chunk.type}`,
-                    estimatedMinutes: 3,
-                    chunks: [chunk as LessonChunk],
-                }));
-
-                const newPath: DailyPath = {
-                    uid: mockUser.uid,
-                    date: todayStr,
-                    cefrLevel: mockUser.cefrLevel || 'B1',
-                    dayOffset: mockUser.currentDayOffset || 0,
-                    microLessonIds: newLessons.map(l => l.id),
-                    status: 'unlocked',
-                    currentLessonIndex: 0,
-                    createdAt: new Date(),
-                };
-                
-                // Note: In a real app, these would be saved to a database.
-                // For this session, we are holding them in state.
-                setLessons(newLessons);
-                setDailyPath(newPath);
-
-            } catch (e: any) {
-                console.error("Failed to generate lesson path:", e);
-                setError("Could not generate your daily lesson path. Please try again later.");
-                toast({
-                    variant: 'destructive',
-                    title: 'Lesson Generation Failed',
-                    description: e.message || 'There was an error creating your lessons for today.'
-                });
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        generateAndSetLessons();
-    }, [isLocked, todayStr, toast]);
-
     const renderStatusCard = () => {
-        if (isLoading) {
-             return (
-                <Card>
-                    <CardHeader className="text-center">
-                        <Loader2 className="mx-auto h-12 w-12 text-muted-foreground animate-spin" />
-                        <CardTitle>Building Your Daily Path...</CardTitle>
-                         <CardDescription>
-                           Using AI to generate personalized lessons for you.
-                         </CardDescription>
-                    </CardHeader>
-                </Card>
-             );
-        }
-
-        if (error) {
-             return (
-                <Card className="border-destructive/50 bg-destructive/10 text-destructive-foreground">
-                    <CardHeader className="text-center">
-                        <AlertCircle className="mx-auto h-12 w-12" />
-                        <CardTitle>{error}</CardTitle>
-                         <CardDescription className="text-destructive-foreground/80">
-                           We couldn't generate your lessons. Please refresh the page or check back soon.
-                         </CardDescription>
-                    </CardHeader>
-                </Card>
-             );
-        }
-
         if (isLocked) {
             return (
                 <Card className="border-destructive/50 bg-destructive/10 text-destructive-foreground">
@@ -124,22 +34,7 @@ export default function LearnPage() {
             );
         }
 
-        if (!dailyPath || lessons.length === 0) {
-             return (
-                <Card className="border-dashed">
-                    <CardHeader className="text-center">
-                        <AlertCircle className="mx-auto h-12 w-12 text-muted-foreground" />
-                        <CardTitle>No Lessons Generated</CardTitle>
-                         <CardDescription>
-                           The AI couldn't generate lessons for today. Please try again later.
-                         </CardDescription>
-                    </CardHeader>
-                </Card>
-             );
-        }
-        
-        // This is a placeholder, in a real app you'd check a user's progress.
-        const isPathCompleted = false; 
+        const isPathCompleted = dailyPath?.status === 'completed';
 
         if (isPathCompleted) {
             return (
@@ -154,13 +49,13 @@ export default function LearnPage() {
                 </Card>
             )
         }
-        
+
         const totalEstimatedTime = lessons.reduce((sum, lesson) => sum + (lesson?.estimatedMinutes || 0), 0);
 
         return (
             <Card className="border-primary/50">
                 <CardHeader>
-                    <CardTitle className="font-headline">Your AI-Generated Daily Path</CardTitle>
+                    <CardTitle className="font-headline">Your Daily Path</CardTitle>
                     <CardDescription>
                         {lessons.length} lessons ready for you • ~{totalEstimatedTime} mins • 2 quiz attempt(s) left
                     </CardDescription>
@@ -170,14 +65,14 @@ export default function LearnPage() {
                         {lessons.map((lesson, index) => (
                              <Card key={lesson!.id} className="bg-background/50">
                                 <CardHeader>
-                                    <CardTitle className="text-base">Lesson {index + 1}</CardTitle>
-                                    <CardDescription className="text-xs capitalize">{lesson.chunks[0].type}</CardDescription>
+                                    <CardTitle className="text-base">{lesson!.title}</CardTitle>
+                                    <CardDescription className="text-xs capitalize">{lesson!.type}</CardDescription>
                                 </CardHeader>
                             </Card>
                         ))}
                     </div>
                      <Button asChild size="lg" className="w-full">
-                        <Link href={`/dashboard/learn/${lessons[0]?.id}?path=${dailyPath.date}`}>Start Daily Path</Link>
+                        <Link href={`/dashboard/learn/${lessons[0]?.id}?path=${dailyPath!.date}`}>Start Daily Path</Link>
                     </Button>
                 </CardContent>
             </Card>

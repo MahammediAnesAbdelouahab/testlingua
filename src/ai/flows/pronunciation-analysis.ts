@@ -25,11 +25,6 @@ export type AnalyzeSpeechAndProvideFeedbackInput = z.infer<
 >;
 
 const AnalyzeSpeechAndProvideFeedbackOutputSchema = z.object({
-  pronunciationFeedback: z.string().describe('Detailed feedback on pronunciation.'),
-  fluencyScore: z.number().describe('A score indicating fluency.'),
-  accuracyScore: z.number().describe('A score indicating accuracy.'),
-  suggestedCorrection: z.string().describe('A suggested correction for the speech.'),
-  recognizedText: z.string().describe('The transcribed text.'),
   score: z.number().describe('An overall score from 0 to 100.'),
   overallFeedback: z.string().describe('A one-sentence summary of the feedback.'),
   transcript: z.string().describe('The transcribed text.'),
@@ -58,19 +53,15 @@ The user was asked to say the following sentence:
 "{{targetSentence}}"
 
 You have been given an audio recording of the user speaking.
-First, transcribe the user's speech from the provided audio. The transcription result should be stored in the 'recognizedText' and 'transcript' output fields.
+First, transcribe the user's speech from the provided audio. The transcription result should be stored in the 'transcript' output field.
 
 Audio to transcribe:
 {{media url=audioDataUri}}
 
 After transcribing, compare the user's speech (the transcription) to the target sentence. Based on this comparison, provide the following feedback:
-1.  **Pronunciation Feedback**: Give specific feedback on the user's pronunciation.
-2.  **Fluency Score**: Rate the user's fluency on a scale from 0 to 1.
-3.  **Accuracy Score**: Rate how accurately the user pronounced the sentence compared to the target, on a scale from 0 to 1.
-4.  **Suggested Correction**: If there are errors, provide a corrected version or suggestions for improvement.
-5.  **Score**: Provide an overall score from 0 to 100 based on a combination of accuracy and fluency.
-6.  **Overall Feedback**: A one-sentence summary of the feedback.
-7.  **Words**: An array of objects, where each object has a 'word' and 'isCorrect' property. Compare the transcription to the target sentence to determine correctness.
+1.  **Score**: Provide an overall score from 0 to 100 based on a combination of accuracy and fluency.
+2.  **Overall Feedback**: A one-sentence summary of the feedback.
+3.  **Words**: An array of objects, where each object has a 'word' and 'isCorrect' property. Compare the transcription to the target sentence to determine correctness for each word. If the user's word is different from the target, mark it as incorrect.
 `,
 });
 

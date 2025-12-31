@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { notFound, useParams, useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic, Loader2, CircleCheck, AlertTriangle, CircleX } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic, Loader2, AlertTriangle, CircleX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -13,19 +13,14 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { DailyPath } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
-import { analyzePronunciation } from '@/app/actions/pronunciation';
+// NOTE: Real AI analysis is disabled due to model access issues.
+// import { analyzePronunciation } from '@/app/actions/pronunciation';
 
-// Define the output type locally to avoid importing server code.
 type PronunciationAnalysisOutput = {
-  pronunciationFeedback: string;
-  fluencyScore: number;
-  accuracyScore: number;
-  suggestedCorrection: string;
-  recognizedText: string;
-  score?: number; 
-  overallFeedback?: string;
-  transcript?: string;
-  words?: { word: string; isCorrect: boolean }[];
+  score: number;
+  overallFeedback: string;
+  transcript: string;
+  words: { word: string; isCorrect: boolean }[];
 };
 
 
@@ -38,12 +33,60 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
     const audioChunksRef = useRef<Blob[]>([]);
     const { toast } = useToast();
 
+    // MOCK ANALYSIS
+    const runMockAnalysis = () => {
+        setIsProcessing(true);
+        setError(null);
+
+        setTimeout(() => {
+            const words = referenceText.split(' ');
+            const mockScore = 60 + Math.floor(Math.random() * 35); // Score between 60 and 95
+            const mockWords = words.map(word => ({
+                word,
+                isCorrect: Math.random() > 0.2 // 80% chance of being correct
+            }));
+            const incorrectCount = mockWords.filter(w => !w.isCorrect).length;
+            
+            let feedback = "Great job! Your pronunciation was clear.";
+            if (incorrectCount > 0) {
+                feedback = `Good attempt! You had some minor errors. Keep practicing the highlighted words.`;
+            }
+
+            setAnalysisResult({
+                score: mockScore,
+                overallFeedback: feedback,
+                transcript: referenceText.toLowerCase(), // Mock transcript
+                words: mockWords
+            });
+            onComplete();
+            setIsProcessing(false);
+        }, 1500);
+    }
+
+
     const handleRecordToggle = async () => {
         if (isRecording) {
             mediaRecorderRef.current?.stop();
             setIsRecording(false);
-            setIsProcessing(true);
+            // This is where real analysis would happen.
+            // For now, we run the mock analysis.
+            runMockAnalysis();
         } else {
+             // Mock recording start
+            setIsRecording(true);
+            setError(null);
+            
+            // Simulate recording for 3 seconds then stop
+            setTimeout(() => {
+                 if(mediaRecorderRef.current?.state === "recording") {
+                    mediaRecorderRef.current?.stop();
+                    setIsRecording(false);
+                    runMockAnalysis();
+                }
+            }, 3000);
+            
+            // The code below is for real recording, kept for future use.
+            /*
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 mediaRecorderRef.current = new MediaRecorder(stream);
@@ -60,8 +103,8 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                     reader.onloadend = async () => {
                         const base64Audio = reader.result as string;
                         try {
-                            const result = await analyzePronunciation(base64Audio, referenceText);
-                            setAnalysisResult(result);
+                            // const result = await analyzePronunciation(base64Audio, referenceText);
+                            // setAnalysisResult(result);
                             onComplete();
                         } catch (e: any) {
                             setError(e.message || 'Failed to analyze pronunciation.');
@@ -88,6 +131,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                     description: 'Could not access microphone. Please ensure permissions are granted.',
                 });
             }
+            */
         }
     };
     
@@ -105,7 +149,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                     <p className='text-6xl font-bold'>{analysisResult.score}</p>
                     <p className='text-xl text-muted-foreground'>/ 100</p>
                 </div>
-                <Progress value={analysisResult.score} className={cn("w-full", scoreColor)} />
+                <Progress value={analysisResult.score} className={cn("w-full h-3", scoreColor)} />
                 
                 <Card className="w-full bg-secondary/50">
                     <CardHeader>
@@ -152,7 +196,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                 {isProcessing ? <Loader2 className="h-10 w-10 animate-spin" /> : <Mic className="h-10 w-10" />}
             </Button>
             <p className="text-sm text-muted-foreground">
-                {isProcessing ? "Analyzing..." : (isRecording ? "Tap to stop recording" : "Tap to start recording")}
+                {isProcessing ? "Analyzing..." : (isRecording ? "Recording... tap to stop" : "Tap to start recording")}
             </p>
             {error && (
                 <Alert variant="destructive" className="text-left">
