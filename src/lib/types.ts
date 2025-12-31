@@ -174,3 +174,14 @@ export type UserStats = {
     cognitiveLoadIndex: number;
     affectiveFilterIndex: number;
 };
+
+// Types from AI flows
+import type {
+  AnalyzeSpeechAndProvideFeedbackOutput as SpeechFeedback,
+  AnalyzeSpeechAndProvideFeedbackInput as SpeechFeedbackInput,
+} from '@/ai/flows/pronunciation-analysis';
+
+export type {
+  SpeechFeedback as AnalyzeSpeechAndProvideFeedbackOutput,
+  SpeechFeedbackInput as AnalyzeSpeechAndProvideFeedbackInput,
+};

@@ -6,32 +6,75 @@ import { Target, Lock, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockUser, mockDailyPaths, mockMicroLessons } from '@/lib/data';
-import type { DailyPath, MicroLesson } from '@/lib/types';
+import { mockUser } from '@/lib/data';
+import type { MicroLesson } from '@/lib/types';
 import { format } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
+import { generateLessonChunks } from '@/ai/flows/lesson-chunk-generation';
+import { useToast } from '@/hooks/use-toast';
+
+// Create a mock DailyPath object for the AI-generated lessons
+const createAiDailyPath = (lessons: MicroLesson[]) => {
+    if (lessons.length === 0) return null;
+    return {
+        uid: mockUser.uid,
+        date: new Date().toISOString().split('T')[0],
+        cefrLevel: mockUser.cefrLevel || 'B1',
+        dayOffset: mockUser.currentDayOffset || 0,
+        microLessonIds: lessons.map(l => l.id),
+        status: 'unlocked',
+        currentLessonIndex: 0,
+        createdAt: new Date(),
+    }
+};
 
 export default function LearnPage() {
     const today = new Date();
+    const { toast } = useToast();
 
     // In a real app, this logic would be more robust.
     const isLocked = !mockUser.dailyUnlock?.unlocked;
 
-    const [dailyPath, setDailyPath] = useState<DailyPath | null>(null);
     const [lessons, setLessons] = useState<MicroLesson[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        // Simulating loading mock data
         if (!isLocked) {
-            const currentPath = mockDailyPaths.find(p => p.uid === mockUser.uid);
-            const pathLessons = currentPath?.microLessonIds.map(id => mockMicroLessons.find(l => l.id === id)).filter(Boolean) as MicroLesson[] || [];
-            
-            setDailyPath(currentPath || null);
-            setLessons(pathLessons);
+            const fetchLessons = async () => {
+                try {
+                    const result = await generateLessonChunks({
+                        topic: "Everyday Business Conversations",
+                        level: mockUser.cefrLevel || 'B1',
+                        chunkCount: 4,
+                    });
+                    
+                    const aiLessons: MicroLesson[] = result.chunks.map((chunk, index) => ({
+                        id: `ai-${new Date().getTime()}-${index}`,
+                        cefrLevel: mockUser.cefrLevel || 'B1',
+                        dayOffset: mockUser.currentDayOffset || 0,
+                        type: 'application', // Or derive from chunk
+                        title: `AI Lesson ${index + 1}: ${chunk.type}`,
+                        estimatedMinutes: 4,
+                        chunks: [chunk]
+                    }));
+                    
+                    setLessons(aiLessons);
+                } catch (error) {
+                    console.error("Failed to generate lesson chunks:", error);
+                    toast({
+                        variant: 'destructive',
+                        title: 'Error Generating Lessons',
+                        description: 'Could not fetch AI-generated lessons. Please try again later.'
+                    });
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+            fetchLessons();
+        } else {
+            setIsLoading(false);
         }
-        setIsLoading(false);
-    }, [isLocked]);
+    }, [isLocked, toast]);
 
 
     const renderStatusCard = () => {
@@ -69,27 +112,13 @@ export default function LearnPage() {
             );
         }
 
-        const isPathCompleted = dailyPath?.status === 'completed';
+        const dailyPath = createAiDailyPath(lessons);
 
-        if (isPathCompleted) {
-            return (
-                 <Card className="border-green-500/50 bg-green-500/10">
-                    <CardHeader className="text-center">
-                        <Sparkles className="mx-auto h-12 w-12 text-green-600" />
-                        <CardTitle>Great job today!</CardTitle>
-                         <CardDescription>
-                           You&apos;ve completed your daily path. Come back tomorrow for new lessons.
-                         </CardDescription>
-                    </CardHeader>
-                </Card>
-            )
-        }
-        
         if (!dailyPath || lessons.length === 0) {
             return (
                 <Card>
                     <CardContent className="py-6 text-center text-muted-foreground">
-                        No daily path found for today.
+                        No AI-generated daily path available. Please check your connection or try again.
                     </CardContent>
                 </Card>
             );
@@ -100,7 +129,7 @@ export default function LearnPage() {
         return (
             <Card className="border-primary/50">
                 <CardHeader>
-                    <CardTitle className="font-headline">Your Daily Path</CardTitle>
+                    <CardTitle className="font-headline">Your AI-Generated Daily Path</CardTitle>
                     <CardDescription>
                         {lessons.length} lessons ready for you • ~{totalEstimatedTime} mins • 2 quiz attempt(s) left
                     </CardDescription>
