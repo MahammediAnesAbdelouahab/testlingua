@@ -2,7 +2,7 @@
 /**
  * @fileOverview Analyzes user speech, compares it to a target sentence, and provides detailed feedback.
  *
- * - analyzeSpeechAndProvideFeedback - A function that analyzes speech and provides feedback.
+ * - analyzeSpeechAndProvideFeedback - a function that analyzes speech and provides feedback.
  * - AnalyzeSpeechAndProvideFeedbackInput - The input type for the analyzeSpeechAndProvideFeedback function.
  * - AnalyzeSpeechAndProvideFeedbackOutput - The return type for the analyzeSpeechAndProvideFeedback function.
  */
@@ -76,7 +76,7 @@ const analyzeSpeechAndProvideFeedbackFlow = ai.defineFlow(
   },
   async input => {
     // Use a model that supports audio input.
-    const {output} = await prompt(input, {model: googleAI.model('gemini-1.5-pro')});
+    const {output} = await prompt(input, {model: googleAI.model('gemini-2.5-pro')});
     return output!;
   }
 );
