@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import wav from 'wav';
 
 const PronunciationAnalysisInputSchema = z.object({
   audioDataUri: z.string().describe('The audio recording as a data URI.'),
