@@ -2,14 +2,14 @@
 'use client';
 
 import { BookOpen, Briefcase, Globe2, GraduationCap } from 'lucide-react';
-import { mockUser, mockProgress, mockLessons } from '@/lib/data';
+import { mockUser, mockMicroLessons } from '@/lib/data';
 import { mockCultureProgress, mockCulturalCapsules } from '@/lib/culture-data';
 import { DashboardHeroCard } from '@/components/dashboard-hero-card';
 import { DashboardModuleCard } from '@/components/dashboard-module-card';
 
 export default function DashboardPage() {
-  const easeProgress = mockProgress.filter((p) => p.completed).length;
-  const easeTotal = mockLessons.length;
+  const easeProgress = 0; // Placeholder as mockProgress is removed
+  const easeTotal = mockMicroLessons.length;
   const cultureProgress = mockCultureProgress.filter((p) => p.status === 'completed').length;
   const cultureTotal = mockCulturalCapsules.length;
   // Placeholders for career and teach progress

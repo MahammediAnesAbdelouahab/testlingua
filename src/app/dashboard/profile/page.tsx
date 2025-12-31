@@ -1,10 +1,11 @@
+
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { mockLessons, mockProgress, mockUser, mockUserStats } from "@/lib/data";
+import { mockUser, mockUserStats } from "@/lib/data";
 import { CheckCircle, Edit, Shield, Target, BookOpen, HelpCircle } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -75,10 +76,6 @@ function MoodCheck() {
 
 export default function ProfilePage() {
   const { toast } = useToast();
-
-  const getLessonTitle = (lessonId: string) => {
-    return mockLessons.find(l => l.id === lessonId)?.title || "Unknown Lesson";
-  }
 
   const handleXrToggle = (checked: boolean) => {
     mockUser.wantsXrUpdates = checked;
@@ -161,37 +158,14 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockProgress.length > 0 ? mockProgress.map((p, index) => (
-                  <div key={p.id}>
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <CheckCircle className={p.completed ? "text-green-500" : "text-muted"} />
-                            <div>
-                                <h3 className="font-semibold">{getLessonTitle(p.lessonId)}</h3>
-                                <p className="text-sm text-muted-foreground">
-                                    Last updated: {p.updatedAt.toLocaleDateString()}
-                                </p>
-                            </div>
-                        </div>
-                        <div className="text-right">
-                           <p className={`font-semibold ${p.score > 80 ? 'text-green-600' : 'text-orange-500'}`}>
-                             {p.score}%
-                           </p>
-                           <p className="text-sm text-muted-foreground">Score</p>
-                        </div>
-                    </div>
-                    {index < mockProgress.length - 1 && <Separator className="mt-4" />}
-                  </div>
-                )) : (
-                     <div className="text-center text-muted-foreground py-8 rounded-lg bg-secondary/50">
-                        <BookOpen className="mx-auto h-12 w-12" />
-                        <h3 className="mt-4 text-lg font-semibold">No Lessons Completed Yet</h3>
-                        <p className="mt-1 text-sm">Your progress will appear here once you complete a lesson.</p>
-                        <Button asChild size="sm" className="mt-4">
-                            <Link href="/dashboard/learn">Start a Lesson</Link>
-                        </Button>
-                    </div>
-                )}
+                <div className="text-center text-muted-foreground py-8 rounded-lg bg-secondary/50">
+                    <BookOpen className="mx-auto h-12 w-12" />
+                    <h3 className="mt-4 text-lg font-semibold">No Lessons Completed Yet</h3>
+                    <p className="mt-1 text-sm">Your progress will appear here once you complete a lesson.</p>
+                    <Button asChild size="sm" className="mt-4">
+                        <Link href="/dashboard/learn">Start a Lesson</Link>
+                    </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
