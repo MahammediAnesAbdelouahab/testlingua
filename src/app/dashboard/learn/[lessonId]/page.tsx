@@ -12,18 +12,16 @@ import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { DailyPath } from '@/lib/types';
-// Removed direct import of the AI flow to fix the build error.
-// import { analyzeSpeechAndProvideFeedback, type AnalyzeSpeechAndProvideFeedbackOutput } from '@/ai/flows/pronunciation-analysis';
 import { Badge } from '@/components/ui/badge';
 
-// Define the output type locally since the import is removed.
+// Define the output type locally to avoid importing server code.
 type PronunciationAnalysisOutput = {
   pronunciationFeedback: string;
   fluencyScore: number;
   accuracyScore: number;
   suggestedCorrection: string;
   recognizedText: string;
-  score?: number; // Making score optional as it was added later
+  score?: number; 
   overallFeedback?: string;
   transcript?: string;
   words?: { word: string; isCorrect: boolean }[];
@@ -63,7 +61,6 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                         try {
                            // TODO: Re-implement this call using a Next.js Server Action
                            // to securely call the AI flow from the server.
-                           // For now, we will simulate the result.
                            console.log('Simulating pronunciation analysis. In a real app, this would be a server call.');
                            
                            // Mock result to keep the UI functional
