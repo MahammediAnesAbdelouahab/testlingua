@@ -12,152 +12,24 @@ import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { DailyPath } from '@/lib/types';
-import { Badge } from '@/components/ui/badge';
-import { analyzePronunciation } from '@/app/actions/pronunciation';
-
-type PronunciationAnalysisOutput = {
-  score: number;
-  overallFeedback: string;
-  transcript: string;
-  words: { word: string; isCorrect: boolean }[];
-};
-
 
 function PronunciationChunk({ referenceText, onComplete }: { referenceText: string, onComplete: () => void }) {
-    const [isRecording, setIsRecording] = useState(false);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [analysisResult, setAnalysisResult] = useState<PronunciationAnalysisOutput | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const audioChunksRef = useRef<Blob[]>([]);
-    const { toast } = useToast();
-
-    const handleRecordToggle = async () => {
-        if (isRecording) {
-            mediaRecorderRef.current?.stop();
-        } else {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorderRef.current = new MediaRecorder(stream, { mimeType: 'audio/webm' });
-                audioChunksRef.current = [];
-
-                mediaRecorderRef.current.ondataavailable = (event) => {
-                    audioChunksRef.current.push(event.data);
-                };
-
-                mediaRecorderRef.current.onstop = async () => {
-                    setIsRecording(false);
-                    setIsProcessing(true);
-                    setError(null);
-                    
-                    const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-                    const reader = new FileReader();
-                    reader.readAsDataURL(audioBlob);
-                    reader.onloadend = async () => {
-                        const base64Audio = reader.result as string;
-                        try {
-                            const result = await analyzePronunciation({ audioDataUri: base64Audio, targetSentence: referenceText });
-                            setAnalysisResult(result);
-                            onComplete();
-                        } catch (e: any) {
-                            setError(e.message || 'Failed to analyze pronunciation.');
-                            toast({
-                                variant: 'destructive',
-                                title: 'Analysis Failed',
-                                description: e.message || 'Could not get feedback from the AI.',
-                            });
-                        } finally {
-                            setIsProcessing(false);
-                        }
-                    };
-                };
-
-                mediaRecorderRef.current.start();
-                setIsRecording(true);
-                setError(null);
-
-            } catch (err) {
-                console.error("Error accessing microphone:", err);
-                setError("Could not access microphone. Please check your browser permissions.");
-                toast({
-                    variant: 'destructive',
-                    title: 'Microphone Error',
-                    description: 'Could not access microphone. Please ensure permissions are granted.',
-                });
-            }
-        }
-    };
-    
-    const handleRetry = () => {
-        setAnalysisResult(null);
-        setError(null);
-    };
-
-    if (analysisResult && analysisResult.score) {
-        const scoreColor = analysisResult.score > 80 ? 'bg-green-500' : analysisResult.score > 60 ? 'bg-yellow-500' : 'bg-red-500';
-        return (
-            <div className="flex flex-col items-center gap-4 w-full">
-                <CardTitle>Your Results</CardTitle>
-                <div className='flex items-baseline gap-2'>
-                    <p className='text-6xl font-bold'>{analysisResult.score}</p>
-                    <p className='text-xl text-muted-foreground'>/ 100</p>
-                </div>
-                <Progress value={analysisResult.score} className={cn("w-full h-3", scoreColor)} />
-                
-                <Card className="w-full bg-secondary/50">
-                    <CardHeader>
-                        <CardTitle className="text-lg">Detailed Feedback</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div>
-                            <p className="font-semibold">Overall:</p>
-                            <p className="text-sm text-muted-foreground">{analysisResult.overallFeedback}</p>
-                        </div>
-                        <div>
-                            <p className="font-semibold">You said:</p>
-                            <p className="text-sm text-muted-foreground italic">"{analysisResult.transcript}"</p>
-                        </div>
-
-                        <div className="flex flex-wrap gap-1">
-                            {analysisResult.words?.map((word, index) => (
-                                <Badge key={index} variant={word.isCorrect ? 'default' : 'destructive'} className="text-base font-normal">
-                                    {word.word}
-                                </Badge>
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
-
-                <Button onClick={handleRetry}>Try Again</Button>
-            </div>
-        )
-    }
+    // Mock completion to allow user to proceed
+    useEffect(() => {
+        onComplete();
+    }, [onComplete]);
 
     return (
         <div className="flex flex-col items-center gap-4 text-center">
-            <p className="text-lg text-muted-foreground">Practice your pronunciation:</p>
+            <p className="text-lg text-muted-foreground">Practice your pronunciation for:</p>
             <p className="text-2xl font-semibold font-headline">"{referenceText}"</p>
-            <Button
-                size="icon"
-                className={cn("h-20 w-20 rounded-full transition-all duration-300", 
-                    isRecording && "bg-red-500 hover:bg-red-600 scale-110",
-                    isProcessing && "bg-gray-500"
-                )}
-                onClick={handleRecordToggle}
-                disabled={isProcessing}
-            >
-                {isProcessing ? <Loader2 className="h-10 w-10 animate-spin" /> : <Mic className="h-10 w-10" />}
-            </Button>
-            <p className="text-sm text-muted-foreground">
-                {isProcessing ? "Analyzing..." : (isRecording ? "Recording... tap to stop" : "Tap to start recording")}
-            </p>
-            {error && (
-                <Alert variant="destructive" className="text-left">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
-                </Alert>
-            )}
+            <Alert>
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Feature Unavailable</AlertTitle>
+                <AlertDescription>
+                    Pronunciation analysis is temporarily disabled. You can proceed to the next step.
+                </AlertDescription>
+            </Alert>
         </div>
     )
 }

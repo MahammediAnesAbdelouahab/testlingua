@@ -2,35 +2,17 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Target, Lock, Sparkles, Loader2 } from 'lucide-react';
+import { Target, Lock, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { mockUser, mockDailyPaths, mockMicroLessons } from '@/lib/data';
-import type { DailyPath, MicroLesson, LessonChunk } from '@/lib/types';
+import type { DailyPath, MicroLesson } from '@/lib/types';
 import { format } from 'date-fns';
-import { generateLessonChunks, LessonChunkGenerationOutput } from '@/ai/flows/lesson-chunk-generation';
-import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-
-// Helper to convert AI-generated chunks into MicroLesson format
-const mapChunksToLessons = (generated: LessonChunkGenerationOutput, level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1'): MicroLesson[] => {
-  // Simple mapping: each chunk becomes a small lesson
-  return generated.chunks.map((chunk, index) => ({
-    id: `ai-gen-${new Date().getTime()}-${index}`,
-    cefrLevel: level,
-    dayOffset: 0,
-    type: chunk.type === 'mcq' ? 'application' : 'comprehension',
-    title: `AI Lesson Part ${index + 1}`,
-    estimatedMinutes: 2,
-    chunks: [chunk as LessonChunk],
-  }));
-};
-
 
 export default function LearnPage() {
     const today = new Date();
-    const { toast } = useToast();
 
     // In a real app, this logic would be more robust.
     const isLocked = !mockUser.dailyUnlock?.unlocked;
@@ -38,53 +20,18 @@ export default function LearnPage() {
     const [dailyPath, setDailyPath] = useState<DailyPath | null>(null);
     const [lessons, setLessons] = useState<MicroLesson[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-      async function generateAndSetLessons() {
-        if (isLocked) {
-          setIsLoading(false);
-          return;
+        // Simulating loading mock data
+        if (!isLocked) {
+            const currentPath = mockDailyPaths.find(p => p.uid === mockUser.uid);
+            const pathLessons = currentPath?.microLessonIds.map(id => mockMicroLessons.find(l => l.id === id)).filter(Boolean) as MicroLesson[] || [];
+            
+            setDailyPath(currentPath || null);
+            setLessons(pathLessons);
         }
-        
-        try {
-          const level = mockUser.cefrLevel || 'B1';
-          const generated = await generateLessonChunks({ topic: 'Common Business English Scenarios', level, chunkCount: 4 });
-          
-          if (generated.chunks && generated.chunks.length > 0) {
-            const aiLessons = mapChunksToLessons(generated, level);
-            setLessons(aiLessons);
-
-            const newDailyPath: DailyPath = {
-              ...mockDailyPaths[0], // Use mock path as a template
-              date: today.toISOString().split('T')[0],
-              microLessonIds: aiLessons.map(l => l.id),
-              cefrLevel: level,
-              status: 'unlocked',
-            };
-            setDailyPath(newDailyPath);
-            // Replace mockMicroLessons with AI generated ones
-            mockMicroLessons.splice(0, mockMicroLessons.length, ...aiLessons);
-
-          } else {
-             throw new Error('AI failed to generate lessons.');
-          }
-
-        } catch (e: any) {
-          console.error("Failed to generate lessons:", e);
-          setError("Could not generate your daily lessons. Please try again later.");
-          toast({
-            variant: "destructive",
-            title: "Lesson Generation Failed",
-            description: e.message || "There was an issue creating your lessons with the AI."
-          });
-        } finally {
-          setIsLoading(false);
-        }
-      }
-
-      generateAndSetLessons();
-    }, [isLocked, toast]);
+        setIsLoading(false);
+    }, [isLocked]);
 
 
     const renderStatusCard = () => {
@@ -104,17 +51,6 @@ export default function LearnPage() {
                         </div>
                         <Skeleton className="h-12 w-full" />
                     </CardContent>
-                </Card>
-            );
-        }
-        
-        if (error) {
-             return (
-                <Card className="border-destructive/50 bg-destructive/10 text-destructive-foreground">
-                    <CardHeader>
-                        <CardTitle>Error Generating Lessons</CardTitle>
-                        <CardDescription className="text-destructive-foreground/80">{error}</CardDescription>
-                    </CardHeader>
                 </Card>
             );
         }
@@ -150,7 +86,13 @@ export default function LearnPage() {
         }
         
         if (!dailyPath || lessons.length === 0) {
-            return null; // or some other placeholder
+            return (
+                <Card>
+                    <CardContent className="py-6 text-center text-muted-foreground">
+                        No daily path found for today.
+                    </CardContent>
+                </Card>
+            );
         }
 
         const totalEstimatedTime = lessons.reduce((sum, lesson) => sum + (lesson?.estimatedMinutes || 0), 0);
@@ -158,7 +100,7 @@ export default function LearnPage() {
         return (
             <Card className="border-primary/50">
                 <CardHeader>
-                    <CardTitle className="font-headline">Your AI-Generated Daily Path</CardTitle>
+                    <CardTitle className="font-headline">Your Daily Path</CardTitle>
                     <CardDescription>
                         {lessons.length} lessons ready for you • ~{totalEstimatedTime} mins • 2 quiz attempt(s) left
                     </CardDescription>
