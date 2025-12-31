@@ -1,10 +1,8 @@
-
-
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { notFound, useParams, useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic, Loader2, CircleCheck, AlertTriangle, CircleX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -14,25 +12,119 @@ import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { DailyPath } from '@/lib/types';
+import { analyzePronunciation, type PronunciationAnalysisOutput } from '@/ai/flows/pronunciation-analysis';
+import { Badge } from '@/components/ui/badge';
 
-function PronunciationChunk({ referenceText }: { referenceText: string }) {
+
+function PronunciationChunk({ referenceText, onComplete }: { referenceText: string, onComplete: () => void }) {
     const [isRecording, setIsRecording] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [analysisResult, setAnalysisResult] = useState<PronunciationAnalysisOutput | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const audioChunksRef = useRef<Blob[]>([]);
     const { toast } = useToast();
 
-    const handleRecord = () => {
-        setIsRecording(!isRecording);
-        if (!isRecording) {
-            // In a real app, you would start recording audio here.
-            toast({ title: "Recording Started", description: "Speak into your microphone now." });
+    const handleRecordToggle = async () => {
+        if (isRecording) {
+            mediaRecorderRef.current?.stop();
+            setIsRecording(false);
+            setIsProcessing(true);
         } else {
-            // In a real app, you would stop recording and send to Speech-to-Text API.
-            toast({ title: "Recording Stopped", description: "Analyzing your pronunciation..." });
-            // Simulate API call and result
-            setTimeout(() => {
-                toast({ title: "Good job!", description: "Pronunciation score: 85%" });
-            }, 2000);
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorderRef.current = new MediaRecorder(stream);
+                audioChunksRef.current = [];
+
+                mediaRecorderRef.current.ondataavailable = (event) => {
+                    audioChunksRef.current.push(event.data);
+                };
+
+                mediaRecorderRef.current.onstop = async () => {
+                    const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.readAsDataURL(audioBlob);
+                    reader.onloadend = async () => {
+                        const base64Audio = reader.result as string;
+                        try {
+                            const result = await analyzePronunciation({ audioDataUri: base64Audio, referenceText });
+                            setAnalysisResult(result);
+                            onComplete(); // Notify parent that analysis is done
+                        } catch (e) {
+                            console.error(e);
+                            setError('Sorry, something went wrong while analyzing your speech. Please try again.');
+                            toast({
+                                variant: 'destructive',
+                                title: 'Analysis Failed',
+                                description: 'Could not process your pronunciation recording.',
+                            });
+                        } finally {
+                            setIsProcessing(false);
+                        }
+                    };
+                    stream.getTracks().forEach(track => track.stop()); // Stop microphone
+                };
+
+                mediaRecorderRef.current.start();
+                setIsRecording(true);
+                setAnalysisResult(null);
+                setError(null);
+
+            } catch (err) {
+                console.error("Error accessing microphone:", err);
+                setError("Microphone access was denied. Please enable it in your browser settings to use this feature.");
+                toast({
+                    variant: 'destructive',
+                    title: 'Microphone Access Denied',
+                    description: 'Please enable microphone permissions.',
+                });
+            }
         }
     };
+    
+    const handleRetry = () => {
+        setAnalysisResult(null);
+        setError(null);
+    };
+
+    if (analysisResult) {
+        return (
+            <div className="flex flex-col items-center gap-4 w-full">
+                <CardTitle>Your Results</CardTitle>
+                <div className='flex items-baseline gap-2'>
+                    <p className='text-6xl font-bold'>{analysisResult.score}</p>
+                    <p className='text-xl text-muted-foreground'>/ 100</p>
+                </div>
+                <Progress value={analysisResult.score} className="w-full" />
+                
+                <Card className="w-full bg-secondary/50">
+                    <CardHeader>
+                        <CardTitle className="text-lg">Detailed Feedback</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div>
+                            <p className="font-semibold">Overall:</p>
+                            <p className="text-sm text-muted-foreground">{analysisResult.overallFeedback}</p>
+                        </div>
+                        <div>
+                            <p className="font-semibold">You said:</p>
+                            <p className="text-sm text-muted-foreground italic">"{analysisResult.transcript}"</p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                            {analysisResult.words.map((word, index) => (
+                                <Badge key={index} variant={word.isCorrect ? 'default' : 'destructive'} className="text-base font-normal">
+                                    {word.word}
+                                </Badge>
+                            ))}
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Button onClick={handleRetry}>Try Again</Button>
+            </div>
+        )
+    }
 
     return (
         <div className="flex flex-col items-center gap-4 text-center">
@@ -40,12 +132,25 @@ function PronunciationChunk({ referenceText }: { referenceText: string }) {
             <p className="text-2xl font-semibold font-headline">"{referenceText}"</p>
             <Button
                 size="icon"
-                className={cn("h-20 w-20 rounded-full", isRecording && "bg-red-500 hover:bg-red-600")}
-                onClick={handleRecord}
+                className={cn("h-20 w-20 rounded-full transition-all duration-300", 
+                    isRecording && "bg-red-500 hover:bg-red-600 scale-110",
+                    isProcessing && "bg-gray-500"
+                )}
+                onClick={handleRecordToggle}
+                disabled={isProcessing}
             >
-                <Mic className="h-10 w-10" />
+                {isProcessing ? <Loader2 className="h-10 w-10 animate-spin" /> : <Mic className="h-10 w-10" />}
             </Button>
-            <p className="text-sm text-muted-foreground">{isRecording ? "Tap to stop recording" : "Tap to start recording"}</p>
+            <p className="text-sm text-muted-foreground">
+                {isProcessing ? "Analyzing..." : (isRecording ? "Tap to stop recording" : "Tap to start recording")}
+            </p>
+            {error && (
+                <Alert variant="destructive" className="text-left">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Error</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+            )}
         </div>
     )
 }
@@ -68,6 +173,7 @@ export default function LessonPage() {
   const [score, setScore] = useState(0);
   const [hasRetried, setHasRetried] = useState(false);
   const [lessonCompleted, setLessonCompleted] = useState(false);
+  const [pronunciationChunkCompleted, setPronunciationChunkCompleted] = useState(false);
 
   if (!lesson || !dailyPath || pathLessonIndex === -1) {
     notFound();
@@ -83,6 +189,7 @@ export default function LessonPage() {
     setSelectedOption(null);
     setIsCorrect(null);
     setHasRetried(false);
+    setPronunciationChunkCompleted(false);
 
     if (isLastChunk) {
         if(isLastLessonInPath) {
@@ -115,6 +222,11 @@ export default function LessonPage() {
   };
   
   const canRetry = isCorrect === false && !hasRetried;
+  const canContinue = 
+    (chunk.type === 'text') ||
+    (chunk.type === 'mcq' && isCorrect !== null && !canRetry) ||
+    (chunk.type === 'pronunciation' && pronunciationChunkCompleted);
+
 
   if (lessonCompleted) {
      return (
@@ -167,10 +279,10 @@ export default function LessonPage() {
               {`Step ${currentChunkIndex + 1} of ${lesson.chunks.length}`}
             </CardDescription>
           </CardHeader>
-          <CardContent className="min-h-[250px] flex items-center justify-center">
+          <CardContent className="min-h-[350px] flex items-center justify-center">
             {chunk.type === 'text' && <p className="text-lg leading-relaxed">{chunk.content}</p>}
             
-            {chunk.type === 'pronunciation' && chunk.referenceText && <PronunciationChunk referenceText={chunk.referenceText} />}
+            {chunk.type === 'pronunciation' && chunk.referenceText && <PronunciationChunk referenceText={chunk.referenceText} onComplete={() => setPronunciationChunkCompleted(true)} />}
 
             {chunk.type === 'mcq' && (
               <div className="w-full">
@@ -227,7 +339,7 @@ export default function LessonPage() {
             <Button
               className="w-full sm:flex-1"
               onClick={handleNext}
-              disabled={chunk.type === 'mcq' && (selectedOption === null || canRetry)}
+              disabled={!canContinue}
             >
               {isLastChunk ? (isLastLessonInPath ? 'Finish & Start Quiz' : 'Next Lesson') : 'Next Step'} <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
