@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { mockUser, mockDailyPaths, mockMicroLessons } from '@/lib/data';
 import type { MicroLesson } from '@/lib/types';
-import { format }s from 'date-fns';
+import { format } from 'date-fns';
 
 export default function LearnPage() {
     const today = new Date();
