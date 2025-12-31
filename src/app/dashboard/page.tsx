@@ -2,7 +2,7 @@
 'use client';
 
 import { BookOpen, Briefcase, Globe2, GraduationCap } from 'lucide-react';
-import { useUser } from '@/hooks/use-user';
+import { useUser } from '@/context/user-context';
 import { mockMicroLessons } from '@/lib/data';
 import { mockCultureProgress, mockCulturalCapsules } from '@/lib/culture-data';
 import { DashboardHeroCard } from '@/components/dashboard-hero-card';

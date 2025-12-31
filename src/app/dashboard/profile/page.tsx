@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { mockUserStats } from "@/lib/data";
-import { useUser } from "@/hooks/use-user";
+import { useUser } from "@/context/user-context";
 import { CheckCircle, Edit, Shield, Target, BookOpen, HelpCircle } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";

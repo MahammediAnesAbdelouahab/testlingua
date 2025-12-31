@@ -22,7 +22,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { AppSidebar } from "@/components/app-sidebar"
 import { LinguaSphereLogo } from "@/components/icons"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useUser } from "@/hooks/use-user"
+import { useUser } from "@/context/user-context"
 import { cn } from "@/lib/utils";
 import { ClientOnly } from "@/components/client-only";
 

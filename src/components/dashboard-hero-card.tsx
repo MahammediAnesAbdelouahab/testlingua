@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { useUser } from '@/hooks/use-user';
+import { useUser } from '@/context/user-context';
 import Link from 'next/link';
 
 export function DashboardHeroCard() {
