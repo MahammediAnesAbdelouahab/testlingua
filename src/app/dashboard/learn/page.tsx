@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { mockUser } from '@/lib/data';
-import type { MicroLesson, LessonChunkGenerationOutput } from '@/lib/types';
+import type { MicroLesson } from '@/lib/types';
 import { format } from 'date-fns';
 import { generateLessonChunks } from '@/ai/flows/lesson-chunk-generation';
 import { useToast } from '@/hooks/use-toast';

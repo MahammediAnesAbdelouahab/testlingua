@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { DailyPath, AnalyzeSpeechAndProvideFeedbackOutput } from '@/lib/types';
+import { DailyPath, AnalyzeSpeechAndProvideFeedbackOutput, MicroLesson } from '@/lib/types';
 import { analyzePronunciation } from '@/app/actions/pronunciation';
 
 function PronunciationChunk({ referenceText, onComplete }: { referenceText: string, onComplete: () => void }) {
