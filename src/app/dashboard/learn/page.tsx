@@ -6,7 +6,7 @@ import { Target, Lock, Sparkles, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockUser, mockDailyPaths } from '@/lib/data';
+import { mockUser, mockDailyPaths, mockMicroLessons } from '@/lib/data';
 import type { DailyPath, MicroLesson, LessonChunk } from '@/lib/types';
 import { format } from 'date-fns';
 import { generateLessonChunks, LessonChunkGenerationOutput } from '@/ai/flows/lesson-chunk-generation';
@@ -14,11 +14,11 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Helper to convert AI-generated chunks into MicroLesson format
-const mapChunksToLessons = (generated: LessonChunkGenerationOutput): MicroLesson[] => {
+const mapChunksToLessons = (generated: LessonChunkGenerationOutput, level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1'): MicroLesson[] => {
   // Simple mapping: each chunk becomes a small lesson
   return generated.chunks.map((chunk, index) => ({
     id: `ai-gen-${new Date().getTime()}-${index}`,
-    cefrLevel: 'B1', // Assuming a fixed level for now
+    cefrLevel: level,
     dayOffset: 0,
     type: chunk.type === 'mcq' ? 'application' : 'comprehension',
     title: `AI Lesson Part ${index + 1}`,
@@ -52,7 +52,7 @@ export default function LearnPage() {
           const generated = await generateLessonChunks({ topic: 'Common Business English Scenarios', level, chunkCount: 4 });
           
           if (generated.chunks && generated.chunks.length > 0) {
-            const aiLessons = mapChunksToLessons(generated);
+            const aiLessons = mapChunksToLessons(generated, level);
             setLessons(aiLessons);
 
             const newDailyPath: DailyPath = {
@@ -63,6 +63,8 @@ export default function LearnPage() {
               status: 'unlocked',
             };
             setDailyPath(newDailyPath);
+            // Replace mockMicroLessons with AI generated ones
+            mockMicroLessons.splice(0, mockMicroLessons.length, ...aiLessons);
 
           } else {
              throw new Error('AI failed to generate lessons.');
@@ -74,7 +76,7 @@ export default function LearnPage() {
           toast({
             variant: "destructive",
             title: "Lesson Generation Failed",
-            description: "There was an issue creating your lessons with the AI."
+            description: e.message || "There was an issue creating your lessons with the AI."
           });
         } finally {
           setIsLoading(false);
