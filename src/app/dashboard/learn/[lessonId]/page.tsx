@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { mockLessons, mockUser } from '@/lib/data';
+import { mockMicroLessons, mockUser } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -52,7 +52,7 @@ function PronunciationChunk({ referenceText }: { referenceText: string }) {
 export default function LessonPage() {
   const params = useParams();
   const lessonId = params.lessonId as string;
-  const lesson = mockLessons.find((l) => l.id === lessonId);
+  const lesson = mockMicroLessons.find((l) => l.id === lessonId);
 
   const [currentChunkIndex, setCurrentChunkIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -123,7 +123,7 @@ export default function LessonPage() {
     setSelectedOption(option);
     const correct = option === chunk.answer;
     setIsCorrect(correct);
-    if (correct) {
+    if (correct && !hasRetried) {
       setScore(score + 1);
     }
   };
@@ -247,3 +247,4 @@ export default function LessonPage() {
     </div>
   );
 }
+
