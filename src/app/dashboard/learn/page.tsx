@@ -1,23 +1,72 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Target, Lock } from 'lucide-react';
+import { Target, Lock, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockUser, mockDailyPaths, mockMicroLessons } from '@/lib/data';
-import type { MicroLesson } from '@/lib/types';
+import { mockUser } from '@/lib/data';
+import type { MicroLesson, LessonChunkGenerationOutput } from '@/lib/types';
 import { format } from 'date-fns';
+import { generateLessonChunks } from '@/ai/flows/lesson-chunk-generation';
+import { useToast } from '@/hooks/use-toast';
+
+// Store generated lessons to avoid re-generating on re-renders
+let generatedLessonsCache: MicroLesson[] | null = null;
 
 export default function LearnPage() {
     const today = new Date();
-    // In a real app, you would fetch this from a DB based on user and date
-    const dailyPath = mockDailyPaths.find(p => p.uid === mockUser.uid);
-    const lessons = dailyPath?.microLessonIds.map(id => mockMicroLessons.find(l => l.id === id)).filter(Boolean) as MicroLesson[];
+    const { toast } = useToast();
+    const [lessons, setLessons] = useState<MicroLesson[] | null>(generatedLessonsCache);
+    const [isLoading, setIsLoading] = useState(false);
 
     // In a real app, this logic would be more robust.
     const isLocked = !mockUser.dailyUnlock?.unlocked;
+
+    useEffect(() => {
+        async function getLessons() {
+            if (generatedLessonsCache) {
+                setLessons(generatedLessonsCache);
+                return;
+            }
+            setIsLoading(true);
+            try {
+                const response = await generateLessonChunks({
+                    topic: 'Common Business English Idioms',
+                    level: mockUser.cefrLevel || 'B1',
+                    chunkCount: 4,
+                });
+
+                if (response.chunks) {
+                    const newLessons: MicroLesson[] = response.chunks.map((chunk, index) => ({
+                        id: `ai_${new Date().getTime()}_${index}`,
+                        cefrLevel: mockUser.cefrLevel || 'B1',
+                        dayOffset: mockUser.currentDayOffset || 0,
+                        type: chunk.type === 'mcq' ? 'application' : 'vocabulary',
+                        title: chunk.type === 'mcq' ? `Quiz: ${chunk.content?.substring(0, 20)}...` : `Intro: ${chunk.content?.substring(0, 20)}...`,
+                        estimatedMinutes: 3,
+                        chunks: [chunk],
+                    }));
+                    generatedLessonsCache = newLessons;
+                    setLessons(newLessons);
+                }
+            } catch (error) {
+                console.error("Failed to generate lesson chunks:", error);
+                toast({
+                    variant: "destructive",
+                    title: "Could not generate lessons",
+                    description: "There was an error creating the daily path. Please try again later.",
+                });
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        if(!isLocked) {
+            getLessons();
+        }
+    }, [isLocked, toast]);
+
 
     const renderStatusCard = () => {
         if (isLocked) {
@@ -34,7 +83,18 @@ export default function LearnPage() {
             );
         }
 
-        if (!dailyPath || !lessons || lessons.length === 0) {
+        if (isLoading) {
+             return (
+                <Card>
+                    <CardContent className="py-6 text-center text-muted-foreground flex items-center justify-center gap-2">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        Generating your personalized daily path...
+                    </CardContent>
+                </Card>
+            );
+        }
+
+        if (!lessons || lessons.length === 0) {
             return (
                 <Card>
                     <CardContent className="py-6 text-center text-muted-foreground">
@@ -49,24 +109,24 @@ export default function LearnPage() {
         return (
             <Card className="border-primary/50">
                 <CardHeader>
-                    <CardTitle className="font-headline">Your Daily Path</CardTitle>
+                    <CardTitle className="font-headline">Your AI-Generated Daily Path</CardTitle>
                     <CardDescription>
-                        {lessons.length} lessons ready for you • ~{totalEstimatedTime} mins • 2 quiz attempt(s) left
+                        {lessons.length} unique micro-lessons ready for you • ~{totalEstimatedTime} mins
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        {lessons.map((lesson, index) => (
+                        {lessons.map((lesson) => (
                              <Card key={lesson!.id} className="bg-background/50">
                                 <CardHeader>
-                                    <CardTitle className="text-base">{lesson!.title}</CardTitle>
+                                    <CardTitle className="text-base truncate">{lesson!.title}</CardTitle>
                                     <CardDescription className="text-xs capitalize">{lesson!.type}</CardDescription>
                                 </CardHeader>
                             </Card>
                         ))}
                     </div>
                      <Button asChild size="lg" className="w-full">
-                        <Link href={`/dashboard/learn/${lessons[0]?.id}?path=${dailyPath!.date}`}>Start Daily Path</Link>
+                        <Link href={`/dashboard/learn/${lessons[0]?.id}?path=${new Date().toISOString().split('T')[0]}`}>Start Daily Path</Link>
                     </Button>
                 </CardContent>
             </Card>

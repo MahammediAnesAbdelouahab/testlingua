@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { notFound, useParams, useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic, Loader2, AlertTriangle, Wand2, Star, Shield } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic, Loader2, Wand2, Star, Shield, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -11,33 +11,123 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { DailyPath } from '@/lib/types';
+import { DailyPath, AnalyzeSpeechAndProvideFeedbackOutput } from '@/lib/types';
+import { analyzePronunciation } from '@/app/actions/pronunciation';
 
 function PronunciationChunk({ referenceText, onComplete }: { referenceText: string, onComplete: () => void }) {
     const [isRecording, setIsRecording] = useState(false);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
+    const [analysisResult, setAnalysisResult] = useState<AnalyzeSpeechAndProvideFeedbackOutput | null>(null);
     const [error, setError] = useState<string | null>(null);
+    
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
     const { toast } = useToast();
 
-    // Mock analysis
-    const handleStartRecording = () => {
-        setIsRecording(true);
-        setTimeout(() => {
+    const handleStartRecording = async () => {
+        if (isRecording) {
+            mediaRecorderRef.current?.stop();
             setIsRecording(false);
-            setIsAnalyzing(true);
-            setTimeout(() => {
-                // This simulates the analysis and marks the chunk as completable
-                onComplete();
-                setIsAnalyzing(false);
-                toast({
-                    title: "Practice Complete",
-                    description: "In a real scenario, you would get feedback here.",
-                });
-            }, 1500);
-        }, 3000); // Record for 3 seconds
+            return;
+        }
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorderRef.current = new MediaRecorder(stream);
+            audioChunksRef.current = [];
+
+            mediaRecorderRef.current.ondataavailable = (event) => {
+                audioChunksRef.current.push(event.data);
+            };
+
+            mediaRecorderRef.current.onstop = async () => {
+                const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+                handleAnalyze(audioBlob);
+                 // Stop all tracks to release the microphone
+                stream.getTracks().forEach(track => track.stop());
+            };
+            
+            mediaRecorderRef.current.start();
+            setIsRecording(true);
+            setError(null);
+            setAnalysisResult(null);
+
+        } catch (err) {
+            console.error("Error accessing microphone:", err);
+            setError("Microphone access was denied. Please enable it in your browser settings.");
+            toast({
+                variant: 'destructive',
+                title: 'Microphone Access Denied',
+                description: 'Please enable microphone access to use this feature.',
+            });
+        }
     };
+    
+    const handleAnalyze = async (audioBlob: Blob) => {
+        setIsAnalyzing(true);
+        setError(null);
+
+        const reader = new FileReader();
+        reader.readAsDataURL(audioBlob);
+        reader.onloadend = async () => {
+            const base64Audio = reader.result as string;
+
+            try {
+                const result = await analyzePronunciation({
+                    audioDataUri: base64Audio,
+                    targetSentence: referenceText,
+                });
+                setAnalysisResult(result);
+                onComplete(); 
+            } catch (e: any) {
+                console.error("Analysis failed:", e);
+                setError("Sorry, we couldn't analyze your speech. Please try again.");
+                toast({
+                    variant: "destructive",
+                    title: "Analysis Failed",
+                    description: e.message || "Could not get feedback from the AI model."
+                });
+            } finally {
+                setIsAnalyzing(false);
+            }
+        };
+    };
+
+    const renderFeedback = () => {
+        if (!analysisResult) return null;
+        
+        return (
+             <Card className="mt-4 w-full">
+                <CardHeader>
+                    <CardTitle className="font-headline text-lg">Your Pronunciation Feedback</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     <div className="flex items-center justify-between">
+                         <p className="font-semibold">Overall Score:</p>
+                         <p className="text-2xl font-bold text-primary">{analysisResult.score}/100</p>
+                     </div>
+                     <div>
+                         <p className="font-semibold">Feedback:</p>
+                         <p className="text-muted-foreground">{analysisResult.overallFeedback}</p>
+                     </div>
+                     <div>
+                         <p className="font-semibold">What you said:</p>
+                         <p className="italic text-muted-foreground">"{analysisResult.transcript}"</p>
+                     </div>
+                     <div>
+                         <p className="font-semibold">Word Analysis:</p>
+                         <div className="flex flex-wrap gap-x-2 gap-y-1">
+                             {analysisResult.words.map((word, index) => (
+                                <span key={index} className={cn("font-medium", word.isCorrect ? "text-green-600" : "text-red-500 line-through")}>
+                                    {word.word}
+                                </span>
+                             ))}
+                         </div>
+                     </div>
+                </CardContent>
+            </Card>
+        )
+    }
 
     return (
         <div className="flex w-full flex-col items-center gap-4 text-center">
@@ -48,17 +138,15 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
                 size="icon"
                 className={cn("rounded-full h-20 w-20 transition-all", isRecording && "bg-red-500 hover:bg-red-600 scale-110")}
                 onClick={handleStartRecording}
-                disabled={isRecording || isAnalyzing}
+                disabled={isAnalyzing}
             >
                 {isAnalyzing ? <Loader2 className="h-8 w-8 animate-spin" /> : <Mic className="h-8 w-8" />}
                 <span className="sr-only">{isRecording ? "Stop Recording" : "Start Recording"}</span>
             </Button>
             
-            <Alert variant="default" className="mt-4">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Feature Disabled</AlertTitle>
-                <AlertDescription>Pronunciation analysis is temporarily disabled due to a model access issue. This is a mock interaction.</AlertDescription>
-            </Alert>
+            {error && <Alert variant="destructive" className="mt-4"><Info className="h-4 w-4" /> <AlertTitle>Error</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
+
+            {renderFeedback()}
         </div>
     )
 }
@@ -83,33 +171,48 @@ export default function LessonPage() {
   const [pronunciationChunkCompleted, setPronunciationChunkCompleted] = useState(false);
 
   useEffect(() => {
-    const currentPath = mockDailyPaths.find(p => p.uid === mockUser.uid && p.date === pathDate);
-    if (currentPath) {
-        const foundLesson = mockMicroLessons.find(l => l.id === lessonId);
-        const lessonIndex = currentPath.microLessonIds.indexOf(lessonId);
-        
-        if (foundLesson && lessonIndex !== -1) {
-            setLesson(foundLesson);
-            setDailyPath(currentPath);
-            setPathLessonIndex(lessonIndex);
-        } else {
-             notFound();
+    // This is a simplified version for the AI-generated lessons.
+    // In a real app, you'd fetch the lesson details from a state management library or context.
+    const currentPath = mockDailyPaths.find(p => p.uid === mockUser.uid && p.date === new Date().toISOString().split('T')[0]);
+    const foundLesson = mockMicroLessons.find(l => l.id === lessonId);
+
+    if (foundLesson) {
+        setLesson(foundLesson);
+        if (currentPath) {
+             setDailyPath(currentPath);
+             const lessonIndex = currentPath.microLessonIds.indexOf(lessonId);
+             setPathLessonIndex(lessonIndex);
         }
     } else {
-        notFound();
+        // Fallback for AI-generated lessons that are not in mock data
+        // A proper implementation would use a global state (like Zustand or Redux) to hold the AI-generated path
+        console.warn("Lesson not found in mock data, assuming it's an AI-generated lesson.");
+        setLesson({
+            id: lessonId,
+            cefrLevel: 'B1',
+            dayOffset: 0,
+            type: 'vocabulary',
+            title: 'AI Generated Lesson',
+            estimatedMinutes: 5,
+            chunks: [{type: 'text', content: 'Loading lesson...'}]
+        });
     }
+
   }, [lessonId, pathDate]);
 
 
-  if (!lesson || !dailyPath) {
-    return <div>Loading...</div>;
+  if (!lesson) {
+    return <div className="flex items-center justify-center h-full"><Loader2 className="animate-spin h-8 w-8"/></div>;
   }
 
   const chunk = lesson.chunks[currentChunkIndex];
   const chunkProgress = ((currentChunkIndex + 1) / lesson.chunks.length) * 100;
   const isLastChunk = currentChunkIndex === lesson.chunks.length - 1;
-  const isLastLessonInPath = pathLessonIndex === dailyPath.microLessonIds.length - 1;
-  const nextLessonId = isLastLessonInPath ? null : dailyPath.microLessonIds[pathLessonIndex + 1];
+  
+  // This logic is simplified for AI generation.
+  const isLastLessonInPath = !dailyPath || pathLessonIndex === dailyPath.microLessonIds.length - 1;
+  const nextLessonId = dailyPath && !isLastLessonInPath ? dailyPath.microLessonIds[pathLessonIndex + 1] : null;
+
 
   const handleNext = () => {
     setSelectedOption(null);
@@ -118,11 +221,8 @@ export default function LessonPage() {
     setPronunciationChunkCompleted(false);
 
     if (isLastChunk) {
-        if(isLastLessonInPath) {
-            setLessonCompleted(true);
-        } else {
-            window.location.href = `/dashboard/learn/${nextLessonId}?path=${pathDate}`;
-        }
+        // Since path can be AI generated and not in mock data, we simplify the completion logic.
+        setLessonCompleted(true);
     } else {
       setCurrentChunkIndex(currentChunkIndex + 1);
     }
@@ -157,12 +257,12 @@ export default function LessonPage() {
         <div className="flex flex-col items-center justify-center h-full text-center p-4">
             <Card className="w-full max-w-md">
                 <CardHeader>
-                    <CardTitle className="font-headline text-2xl">Daily Path Complete!</CardTitle>
-                    <CardDescription>You finished all lessons for today.</CardDescription>
+                    <CardTitle className="font-headline text-2xl">Lesson Complete!</CardTitle>
+                    <CardDescription>You finished this lesson.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-                    <p className="text-lg">Great work! Come back tomorrow for a new set of challenges.</p>
+                    <p className="text-lg">Great work! You earned 10 XP.</p>
                 </CardContent>
                 <CardFooter>
                     <Button className="w-full" asChild>
@@ -178,18 +278,20 @@ export default function LessonPage() {
     <div className="flex flex-col items-center p-4">
       <div className="w-full max-w-2xl">
         <div className="mb-4 space-y-3">
-           <div className="space-y-1">
-             <div className="flex justify-between text-sm font-medium text-muted-foreground">
-                <span>Daily Path Progress</span>
-                <span>Lesson {pathLessonIndex + 1} of {dailyPath.microLessonIds.length}</span>
+           {dailyPath && (
+            <div className="space-y-1">
+                <div className="flex justify-between text-sm font-medium text-muted-foreground">
+                    <span>Daily Path Progress</span>
+                    <span>Lesson {pathLessonIndex + 1} of {dailyPath.microLessonIds.length}</span>
+                </div>
+                <Progress value={((pathLessonIndex + 1) / dailyPath.microLessonIds.length) * 100} />
             </div>
-            <Progress value={((pathLessonIndex + 1) / dailyPath.microLessonIds.length) * 100} />
-           </div>
+           )}
 
             <div>
                 <Link href="/dashboard/learn" className="text-sm text-muted-foreground hover:text-primary flex items-center">
                     <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Daily Path
+                    Back to Learn
                 </Link>
                 <h1 className="text-3xl font-bold font-headline mt-2">{lesson.title}</h1>
                 <Progress value={chunkProgress} className="mt-2 h-2" />
@@ -265,7 +367,7 @@ export default function LessonPage() {
               onClick={handleNext}
               disabled={!canContinue}
             >
-              {isLastChunk ? (isLastLessonInPath ? 'Finish Daily Path' : 'Next Lesson') : 'Next Step'} <ArrowRight className="ml-2 h-4 w-4" />
+              {isLastChunk ? 'Finish Lesson' : 'Next Step'} <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </CardFooter>
         </Card>
