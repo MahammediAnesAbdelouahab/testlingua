@@ -100,7 +100,7 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
         setError(null);
     };
 
-    if (analysisResult) {
+    if (analysisResult && analysisResult.score) {
         return (
             <div className="flex flex-col items-center gap-4 w-full">
                 <CardTitle>Your Results</CardTitle>
