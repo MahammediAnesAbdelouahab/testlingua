@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { GraduationCap, LayoutGrid, Lightbulb, Users, BarChart3, Lock } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockUser } from '@/lib/data';
 import { Button } from "@/components/ui/button";
+import { useUser } from "@/context/user-context";
 
 function TeacherDashboard() {
   return (
@@ -107,7 +107,9 @@ function AccessDenied() {
 }
 
 export default function TeachPage() {
-  if (mockUser.role === 'teacher') {
+  const { userData } = useUser();
+
+  if (userData?.role === 'teacher') {
     return <TeacherDashboard />;
   }
   return <AccessDenied />;

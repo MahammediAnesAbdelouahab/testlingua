@@ -1,21 +1,57 @@
 'use client';
 
-import { createContext, useContext, useState, ReactNode } from 'react';
-import type { User } from '@/lib/types';
-import { mockUser as defaultUser } from '@/lib/data';
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import type { User as AuthUser } from 'firebase/auth';
+import type { User as AppUser } from '@/lib/types';
+import { useAuth as useFirebaseAuth, useUser as useFirebaseUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 interface UserContextType {
-  user: User;
-  setUser: (user: User) => void;
+  user: AuthUser | null;
+  userData: AppUser | null;
+  isUserLoading: boolean;
+  setUser: (user: AppUser) => void; // This might be deprecated or used for specific updates
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User>(defaultUser);
+  const { user: authUser, isUserLoading: isAuthLoading } = useFirebaseUser();
+  const firestore = useFirestore();
+  
+  const userDocRef = useMemoFirebase(() => 
+    authUser ? doc(firestore, 'users', authUser.uid) : null
+  , [firestore, authUser]);
+
+  const { data: userData, isLoading: isDataLoading } = useDoc<AppUser>(userDocRef);
+
+  const [currentUserData, setCurrentUserData] = useState<AppUser | null>(null);
+
+  useEffect(() => {
+    if (userData) {
+      // Firebase Timestamps need to be converted to JS Dates
+      const formattedData = {
+          ...userData,
+          createdAt: userData.createdAt?.toDate ? userData.createdAt.toDate() : new Date(),
+          lastActiveAt: userData.lastActiveAt?.toDate ? userData.lastActiveAt.toDate() : new Date(),
+      };
+      setCurrentUserData(formattedData as AppUser);
+    } else {
+        setCurrentUserData(null);
+    }
+  }, [userData]);
+
+
+  // This function is kept for compatibility but might need re-evaluation
+  // on how it interacts with Firestore-backed data.
+  const setUser = (appUser: AppUser) => {
+    setCurrentUserData(appUser);
+  };
+  
+  const isUserLoading = isAuthLoading || isDataLoading;
 
   return (
-    <UserContext.Provider value={{ user, setUser }}>
+    <UserContext.Provider value={{ user: authUser, userData: currentUserData, isUserLoading, setUser }}>
       {children}
     </UserContext.Provider>
   );
@@ -28,3 +64,6 @@ export function useUser() {
   }
   return context;
 }
+
+// Export the auth hook directly from here for convenience
+export const useAuth = useFirebaseAuth;

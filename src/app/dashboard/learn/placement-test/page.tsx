@@ -2,19 +2,25 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle, GraduationCap } from 'lucide-react';
-
+import { ArrowRight, GraduationCap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-import { placementTestQuestions, mockUser } from '@/lib/data';
+import { placementTestQuestions } from '@/lib/data';
 import type { PlacementTestQuestion } from '@/lib/types';
+import { useUser } from '@/context/user-context';
+import { useFirestore } from '@/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 type CefrLevel = "A1" | "A2" | "B1" | "B2" | "C1";
 
 export default function PlacementTestPage() {
+  const { user, userData } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [testFinished, setTestFinished] = useState(false);
@@ -32,7 +38,7 @@ export default function PlacementTestPage() {
     }
   };
 
-  const calculateResult = () => {
+  const calculateResult = async () => {
     let score = 0;
     for (let i = 0; i < totalQuestions; i++) {
       if (answers[i] === placementTestQuestions[i].answer) {
@@ -48,8 +54,24 @@ export default function PlacementTestPage() {
     else level = 'C1';
 
     setCalculatedLevel(level);
-    mockUser.cefrLevel = level; // Update mock user data
     setTestFinished(true);
+    
+    if (user) {
+        const userDocRef = doc(firestore, "users", user.uid);
+        try {
+            await updateDoc(userDocRef, { cefrLevel: level });
+            toast({
+                title: "Level Updated!",
+                description: `Your new CEFR level is ${level}.`,
+            });
+        } catch (error: any) {
+            toast({
+                variant: "destructive",
+                title: "Update Failed",
+                description: "Could not save your new level.",
+            });
+        }
+    }
   };
   
   const handleAnswerSelect = (value: string) => {

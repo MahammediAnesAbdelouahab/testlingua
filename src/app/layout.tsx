@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 import { UserProvider } from '@/context/user-context';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'LinguaSphere',
@@ -24,9 +25,11 @@ export default function RootLayout({
       <body className={cn(
         "font-body antialiased",
       )}>
-        <UserProvider>
-            {children}
-        </UserProvider>
+        <FirebaseClientProvider>
+            <UserProvider>
+                {children}
+            </UserProvider>
+        </FirebaseClientProvider>
         <Toaster />
       </body>
     </html>

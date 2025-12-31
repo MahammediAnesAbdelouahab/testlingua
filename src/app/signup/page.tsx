@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,21 +16,73 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { LinguaSphereLogo } from "@/components/icons";
-import { useUser } from '@/context/user-context';
+import { useAuth, useFirestore } from "@/firebase";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+
+const signupSchema = z.object({
+  displayName: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+type SignupFormValues = z.infer<typeof signupSchema>;
+
 
 export default function SignupPage() {
+  const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
-  const { user, setUser } = useUser();
-  const [displayName, setDisplayName] = useState('');
-  const [email, setEmail] = useState('');
+  const { toast } = useToast();
 
-  const handleSignup = () => {
-    // In a real app, you would perform validation and API calls here.
-    // For this mock implementation, we just update the user context.
-    if (displayName.trim()) {
-      setUser({ ...user, displayName: displayName.trim(), email, uid: `user_${Date.now()}` });
+  const form = useForm<SignupFormValues>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: { displayName: '', email: '', password: '' },
+  });
+
+
+  const handleSignup = async (data: SignupFormValues) => {
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
+
+      // Update Firebase Auth profile
+      await updateProfile(user, { displayName: data.displayName });
+      
+      // Create user document in Firestore
+      const userDocRef = doc(firestore, "users", user.uid);
+      const newUser = {
+        uid: user.uid,
+        displayName: data.displayName,
+        email: data.email,
+        role: 'student',
+        xp: 0,
+        stars: 0,
+        streak: 0,
+        createdAt: serverTimestamp(),
+        learningGoals: "",
+        pastActivity: "",
+        lastActiveAt: serverTimestamp(),
+        dailyGoalMinutes: 30,
+        todayProgressMinutes: 0,
+        mood: 'Neutral',
+        currentDayOffset: 0,
+      };
+
+      await setDoc(userDocRef, newUser);
+
+      toast({ title: "Account Created", description: "Welcome to LinguaSphere!" });
       router.push('/dashboard');
+
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Signup Failed",
+        description: error.message || "An unknown error occurred.",
+      });
     }
   };
 
@@ -44,36 +99,52 @@ export default function SignupPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4">
-             <div className="grid gap-2">
-              <Label htmlFor="display-name">Display Name</Label>
-              <Input 
-                id="display-name" 
-                placeholder="Alex" 
-                required 
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleSignup)} className="grid gap-4">
+              <FormField
+                control={form.control}
+                name="displayName"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label htmlFor="display-name">Display Name</Label>
+                    <FormControl>
+                      <Input id="display-name" placeholder="Alex" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label htmlFor="email">Email</Label>
+                    <FormControl>
+                      <Input id="email" type="email" placeholder="m@example.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" />
-            </div>
-            <Button onClick={handleSignup} className="w-full">
-              Create an account
-            </Button>
-          </div>
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <Label htmlFor="password">Password</Label>
+                    <FormControl>
+                      <Input id="password" type="password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                 {form.formState.isSubmitting ? 'Creating Account...' : 'Create an account'}
+              </Button>
+            </form>
+          </Form>
           <div className="mt-4 text-center text-sm">
             Already have an account?{" "}
             <Link href="/" className="underline">

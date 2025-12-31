@@ -10,7 +10,12 @@ import { DashboardModuleCard } from '@/components/dashboard-module-card';
 import { mockProgress } from '@/lib/data';
 
 export default function DashboardPage() {
-  const { user } = useUser();
+  const { userData } = useUser();
+
+  if (!userData) {
+      return null; // Or a loading skeleton
+  }
+
   const easeProgress = mockProgress.filter(p => p.completed).length;
   const easeTotal = mockMicroLessons.length;
   const cultureProgress = mockCultureProgress.filter((p) => p.status === 'completed').length;
@@ -18,14 +23,14 @@ export default function DashboardPage() {
   // Placeholders for career and teach progress
   const careerProgress = 1;
   const careerTotal = 4;
-  const teachProgress = user.role === 'teacher' ? 3 : 0;
+  const teachProgress = userData.role === 'teacher' ? 3 : 0;
   const teachTotal = 10;
 
   return (
     <>
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-headline font-semibold md:text-2xl">
-          Welcome back, {user.displayName}!
+          Welcome back, {userData.displayName}!
         </h1>
       </div>
       
@@ -39,7 +44,7 @@ export default function DashboardPage() {
           progressValue={easeProgress}
           progressTotal={easeTotal}
           progressLabel="Lessons"
-          xp={user.xp}
+          xp={userData.xp}
           href="/dashboard/learn"
           gradient="from-cyan-100 to-blue-100 dark:from-cyan-900/50 dark:to-blue-900/50"
         />
@@ -53,7 +58,7 @@ export default function DashboardPage() {
           xp={0}
           href="/dashboard/teach"
           gradient="from-yellow-100 to-amber-100 dark:from-yellow-900/50 dark:to-amber-900/50"
-          disabled={user.role !== 'teacher'}
+          disabled={userData.role !== 'teacher'}
         />
         <DashboardModuleCard
           icon={Globe2}

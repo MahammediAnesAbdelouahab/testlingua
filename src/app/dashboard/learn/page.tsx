@@ -5,10 +5,12 @@ import { Target, Lock, CheckCircle, BookOpen, Mic, FileText, Check } from 'lucid
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockUser, mockMicroLessons } from '@/lib/data';
+import { mockMicroLessons } from '@/lib/data';
 import type { MicroLesson } from '@/lib/types';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useUser } from '@/context/user-context';
+import { setCachedPath } from '@/lib/lesson-cache';
 
 const lessonTypeIcons = {
   vocabulary: BookOpen,
@@ -19,17 +21,26 @@ const lessonTypeIcons = {
 };
 
 export default function LearnPage() {
+    const { userData } = useUser();
     const today = new Date();
+
+    if (!userData) {
+        return <div>Loading...</div>; // Or a skeleton loader
+    }
+    
     // In a real app, this logic would be more robust and check Firestore.
     // For MVP, we base the lock status on mock data.
-    const isLocked = !mockUser.dailyUnlock?.unlocked; 
-    const currentDayOffset = mockUser.currentDayOffset || 0;
+    const isLocked = !userData.dailyUnlock?.unlocked; 
+    const currentDayOffset = userData.currentDayOffset || 0;
     
     // Filter lessons for the current day based on user's level and the lesson's day offset
     const todaysLessons: MicroLesson[] = mockMicroLessons.filter(lesson => 
-        lesson.cefrLevel === mockUser.cefrLevel &&
+        lesson.cefrLevel === userData.cefrLevel &&
         lesson.dayOffset === currentDayOffset
     ).sort((a, b) => a.lessonIndex - b.lessonIndex);
+
+    // Cache the path for the lesson player page
+    setCachedPath(todaysLessons);
     
     const totalEstimatedTime = todaysLessons.reduce((sum, lesson) => sum + lesson.estimatedMinutes, 0);
 
@@ -39,7 +50,7 @@ export default function LearnPage() {
                 <Card className="border-destructive/50 bg-destructive/10 text-destructive-foreground">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><Lock className="h-5 w-5" /> Today's Path is Locked</CardTitle>
-                        <CardDescription className="text-destructive-foreground/80">You didn't pass yesterday's quiz. Complete your review to unlock today's lessons. Required score: {mockUser.dailyUnlock?.requiredScore}%</CardDescription>
+                        <CardDescription className="text-destructive-foreground/80">You didn't pass yesterday's quiz. Complete your review to unlock today's lessons. Required score: {userData.dailyUnlock?.requiredScore}%</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <Button variant="destructive" disabled>Review Yesterday's Lessons (Coming Soon)</Button>
@@ -101,7 +112,7 @@ export default function LearnPage() {
         </div>
         <div className="flex items-center gap-2">
             <Badge variant="secondary">Day {currentDayOffset + 1}</Badge>
-            <Badge variant="outline">My Level: {mockUser.cefrLevel || 'N/A'}</Badge>
+            <Badge variant="outline">My Level: {userData.cefrLevel || 'N/A'}</Badge>
             <Button variant="outline" size="sm" asChild>
                 <Link href="/dashboard/learn/placement-test">
                     <Target className="mr-2 h-4 w-4" />
