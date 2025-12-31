@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
+import { UserProvider } from '@/context/user-context';
 
 export const metadata: Metadata = {
   title: 'LinguaSphere',
@@ -23,7 +24,9 @@ export default function RootLayout({
       <body className={cn(
         "font-body antialiased",
       )}>
-        {children}
+        <UserProvider>
+            {children}
+        </UserProvider>
         <Toaster />
       </body>
     </html>

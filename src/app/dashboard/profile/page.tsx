@@ -5,7 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { mockUser, mockUserStats } from "@/lib/data";
+import { mockUserStats } from "@/lib/data";
+import { useUser } from "@/hooks/use-user";
 import { CheckCircle, Edit, Shield, Target, BookOpen, HelpCircle } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -75,10 +76,11 @@ function MoodCheck() {
 }
 
 export default function ProfilePage() {
+  const { user, setUser } = useUser();
   const { toast } = useToast();
 
   const handleXrToggle = (checked: boolean) => {
-    mockUser.wantsXrUpdates = checked;
+    setUser({ ...user, wantsXrUpdates: checked });
     toast({
       title: "Preference Updated",
       description: `You will ${checked ? 'now' : 'no longer'} receive updates about XR features.`,
@@ -99,15 +101,15 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="flex flex-col items-center text-center">
               <Avatar className="h-24 w-24 mb-4">
-                <AvatarImage src={`https://avatar.vercel.sh/${mockUser.displayName}.png`} alt={mockUser.displayName} />
-                <AvatarFallback>{mockUser.displayName.charAt(0)}</AvatarFallback>
+                <AvatarImage src={`https://avatar.vercel.sh/${user.displayName}.png`} alt={user.displayName} />
+                <AvatarFallback>{user.displayName.charAt(0)}</AvatarFallback>
               </Avatar>
-              <h2 className="text-xl font-semibold">{mockUser.displayName}</h2>
-              <p className="text-muted-foreground">{mockUser.email}</p>
-              {mockUser.cefrLevel && (
-                <Badge variant="secondary" className="mt-2">CEFR Level: {mockUser.cefrLevel}</Badge>
+              <h2 className="text-xl font-semibold">{user.displayName}</h2>
+              <p className="text-muted-foreground">{user.email}</p>
+              {user.cefrLevel && (
+                <Badge variant="secondary" className="mt-2">CEFR Level: {user.cefrLevel}</Badge>
               )}
-              <p className="text-sm text-muted-foreground mt-2">Joined on {mockUser.createdAt.toLocaleDateString()}</p>
+              <p className="text-sm text-muted-foreground mt-2">Joined on {user.createdAt.toLocaleDateString()}</p>
               <Button variant="outline" size="sm" className="mt-4">
                 <Edit className="mr-2 h-4 w-4" /> Edit Profile
               </Button>
@@ -117,14 +119,14 @@ export default function ProfilePage() {
                 <CardHeader>
                     <CardTitle className="font-headline">Placement Test</CardTitle>
                     <CardDescription>
-                      {mockUser.cefrLevel ? "You can retake the test to re-evaluate your level." : "Take a test to determine your language level."}
+                      {user.cefrLevel ? "You can retake the test to re-evaluate your level." : "Take a test to determine your language level."}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                      <Button asChild variant="outline" className="w-full">
                        <Link href="/dashboard/learn/placement-test">
                           <Target className="mr-2 h-4 w-4" />
-                          {mockUser.cefrLevel ? "Retake Test" : "Take Test"}
+                          {user.cefrLevel ? "Retake Test" : "Take Test"}
                        </Link>
                     </Button>
                 </CardContent>
@@ -143,7 +145,7 @@ export default function ProfilePage() {
                         </div>
                         <Switch
                             id="xr-updates"
-                            defaultChecked={mockUser.wantsXrUpdates}
+                            checked={user.wantsXrUpdates}
                             onCheckedChange={handleXrToggle}
                         />
                     </div>

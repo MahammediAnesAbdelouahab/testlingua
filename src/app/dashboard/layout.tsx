@@ -22,7 +22,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { AppSidebar } from "@/components/app-sidebar"
 import { LinguaSphereLogo } from "@/components/icons"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { mockUser } from "@/lib/data"
+import { useUser } from "@/hooks/use-user"
 import { cn } from "@/lib/utils";
 import { ClientOnly } from "@/components/client-only";
 
@@ -32,6 +32,7 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user } = useUser();
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -102,8 +103,8 @@ export default function DashboardLayout({
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src={`https://avatar.vercel.sh/${mockUser.displayName}.png`} alt={mockUser.displayName} />
-                      <AvatarFallback>{mockUser.displayName.charAt(0)}</AvatarFallback>
+                      <AvatarImage src={`https://avatar.vercel.sh/${user.displayName}.png`} alt={user.displayName} />
+                      <AvatarFallback>{user.displayName.charAt(0)}</AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>

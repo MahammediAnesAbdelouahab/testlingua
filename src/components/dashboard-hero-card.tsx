@@ -6,11 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { mockUser } from '@/lib/data';
+import { useUser } from '@/hooks/use-user';
 import Link from 'next/link';
 
 export function DashboardHeroCard() {
-  const progressPercentage = (mockUser.todayProgressMinutes / mockUser.dailyGoalMinutes) * 100;
+  const { user } = useUser();
+  const progressPercentage = (user.todayProgressMinutes / user.dailyGoalMinutes) * 100;
 
   return (
     <Card className="bg-gradient-to-br from-blue-100 to-sky-200 dark:from-blue-900/50 dark:to-sky-900/50 border-sky-200 dark:border-sky-800">
@@ -19,7 +20,7 @@ export function DashboardHeroCard() {
           <div className="md:col-span-2 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
               <Badge variant="secondary" className="bg-background/80 text-foreground">
-                CEFR {mockUser.cefrLevel || 'B1'}
+                CEFR {user.cefrLevel || 'B1'}
               </Badge>
               <div className="flex items-center gap-1 text-yellow-500">
                 <Star className="h-5 w-5 fill-current" />
@@ -29,24 +30,24 @@ export function DashboardHeroCard() {
                 <Star className="h-5 w-5 text-muted-foreground" />
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground font-medium">
-                 <Smile className="h-5 w-5 text-green-600" /> {mockUser.mood}
+                 <Smile className="h-5 w-5 text-green-600" /> {user.mood}
               </div>
             </div>
             <div>
-                <p className="text-sm font-medium text-muted-foreground">Today&apos;s Goal: {mockUser.dailyGoalMinutes} mins</p>
+                <p className="text-sm font-medium text-muted-foreground">Today&apos;s Goal: {user.dailyGoalMinutes} mins</p>
                 <div className="flex items-center gap-2">
                     <Progress value={progressPercentage} className="h-2" />
-                    <span className="text-sm font-semibold">{mockUser.todayProgressMinutes} mins</span>
+                    <span className="text-sm font-semibold">{user.todayProgressMinutes} mins</span>
                 </div>
             </div>
             <div className="flex items-center gap-6 text-sm">
                 <div className="flex items-center gap-2 font-medium">
                     <Flame className="h-5 w-5 text-orange-500"/>
-                    <p><span className="font-bold">{mockUser.streak}</span> Days Streak</p>
+                    <p><span className="font-bold">{user.streak}</span> Days Streak</p>
                 </div>
                  <div className="flex items-center gap-2 font-medium">
                     <Trophy className="h-5 w-5 text-yellow-500"/>
-                    <p><span className="font-bold">{mockUser.xp}</span> XP</p>
+                    <p><span className="font-bold">{user.xp}</span> XP</p>
                 </div>
             </div>
           </div>
