@@ -8,8 +8,8 @@ export async function analyzePronunciation(audioDataUri: string, targetSentence:
         return result;
     } catch (error) {
         console.error('Error in analyzePronunciation server action:', error);
-        // We throw the error so the client-side catch block can handle it.
-        // This ensures the user gets a notification even if the server action fails.
-        throw new Error('Failed to analyze pronunciation.');
+        // We re-throw the original error so the client-side catch block can handle it
+        // and display a more specific message to the user.
+        throw error;
     }
 }
