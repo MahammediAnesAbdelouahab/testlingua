@@ -1,9 +1,10 @@
+
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { LinguaSphereLogo } from "@/components/icons";
 import { ChevronLeft } from "lucide-react";
 
 export default function ForgotPasswordPage() {
@@ -18,7 +19,7 @@ export default function ForgotPasswordPage() {
           </Link>
           <div className="pt-12 text-center">
             <div className="mb-4 flex justify-center">
-              <LinguaSphereLogo className="h-12 w-12" />
+              <Image src="/logo.png" alt="LinguaSphere Logo" width={48} height={48} />
             </div>
             <CardTitle className="text-2xl font-headline">Forgot Password?</CardTitle>
             <CardDescription>

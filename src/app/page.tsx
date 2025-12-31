@@ -1,6 +1,8 @@
+
 'use client';
 
 import Link from "next/link";
+import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -9,7 +11,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
-import { LinguaSphereLogo } from "@/components/icons";
 import { useAuth } from "@/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { useRouter } from 'next/navigation';
@@ -100,7 +101,7 @@ export default function LoginPage() {
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
-            <LinguaSphereLogo className="h-12 w-12" />
+            <Image src="/logo.png" alt="LinguaSphere Logo" width={48} height={48} />
           </div>
           <CardTitle className="text-2xl font-headline">Welcome to LinguaSphere</CardTitle>
           <CardDescription>Enter your email below to login to your account</CardDescription>

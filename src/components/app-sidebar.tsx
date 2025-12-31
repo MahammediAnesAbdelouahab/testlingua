@@ -2,6 +2,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from "next/image";
 import { usePathname } from 'next/navigation';
 import {
   BookOpen,
@@ -15,7 +16,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { LinguaSphereLogo } from './icons';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -46,7 +46,7 @@ export function AppSidebar({ className, onLinkClick }: AppSidebarProps) {
     <div className={cn("border-r bg-card h-full flex flex-col", className)}>
       <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
         <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
-          <LinguaSphereLogo className="h-6 w-6" />
+          <Image src="/logo.png" alt="LinguaSphere Logo" width={24} height={24} />
           <span className="">LinguaSphere</span>
         </Link>
          {/* Optional: Add a close button for the floating sidebar view */}

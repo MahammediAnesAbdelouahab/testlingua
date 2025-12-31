@@ -2,6 +2,7 @@
 'use client';
 
 import Link from "next/link"
+import Image from "next/image";
 import {
   Menu,
   User,
@@ -23,7 +24,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { AppSidebar } from "@/components/app-sidebar"
-import { LinguaSphereLogo } from "@/components/icons"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useUser, useAuth } from "@/context/user-context"
 import { cn } from "@/lib/utils";
@@ -122,7 +122,7 @@ export default function DashboardLayout({
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
               <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
-                  <LinguaSphereLogo className="h-6 w-6" />
+                  <Image src="/logo.png" alt="LinguaSphere Logo" width={24} height={24} />
                   <span className="">LinguaSphere</span>
               </Link>
           </div>
