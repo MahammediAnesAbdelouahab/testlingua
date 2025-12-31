@@ -20,7 +20,7 @@ export default function ForgotPasswordPage() {
           </Link>
           <div className="pt-12 text-center">
             <div className="mb-4 flex justify-center">
-              <Image src="/logo.png" alt="LinguaSphere Logo" width={96} height={96} />
+              <Image src="/logo.png" alt="LinguaSphere Logo" width={128} height={128} />
             </div>
             <CardTitle className="text-2xl font-headline">Forgot Password?</CardTitle>
             <CardDescription>

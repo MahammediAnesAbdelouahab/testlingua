@@ -122,7 +122,7 @@ export default function DashboardLayout({
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
               <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
-                  <Image src="/logo.png" alt="LinguaSphere Logo" width={50} height={50} />
+                  <Image src="/logo.png" alt="LinguaSphere Logo" width={70} height={70} />
                   <span className="">LinguaSphere</span>
               </Link>
           </div>
