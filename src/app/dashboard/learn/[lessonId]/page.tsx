@@ -6,13 +6,14 @@ import { ArrowLeft, ArrowRight, CheckCircle, XCircle, Mic, Loader2, Wand2, Star,
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { mockUser, mockMicroLessons } from '@/lib/data';
+import { mockUser } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { DailyPath, AnalyzeSpeechAndProvideFeedbackOutput, MicroLesson } from '@/lib/types';
 import { analyzePronunciation } from '@/app/actions/pronunciation';
+import { getCachedLesson, getCachedPath } from '@/lib/lesson-cache';
 
 
 function PronunciationChunk({ referenceText, onComplete }: { referenceText: string, onComplete: () => void }) {
@@ -73,26 +74,25 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
         reader.onloadend = async () => {
             const base64Audio = reader.result as string;
 
-            try {
-                const result = await analyzePronunciation({
-                    audioDataUri: base64Audio,
-                    targetSentence: referenceText,
-                });
-                setAnalysisResult(result);
-                if (result.score >= 60) { // Assume passing score for pronunciation is 60
+            const result = await analyzePronunciation({
+                audioDataUri: base64Audio,
+                targetSentence: referenceText,
+            });
+
+            if (result.success && result.data) {
+                setAnalysisResult(result.data);
+                if (result.data.score >= 60) { // Assume passing score for pronunciation is 60
                     onComplete(); 
                 }
-            } catch (e: any) {
-                console.error("Analysis failed:", e);
-                setError("Sorry, we couldn't analyze your speech. Please try again.");
+            } else {
+                setError(result.error || "Sorry, we couldn't analyze your speech. Please try again.");
                 toast({
                     variant: "destructive",
                     title: "Analysis Failed",
-                    description: e.message || "Could not get feedback from the AI model."
+                    description: result.error || "Could not get feedback from the AI model."
                 });
-            } finally {
-                setIsAnalyzing(false);
             }
+            setIsAnalyzing(false);
         };
     };
 
@@ -165,19 +165,14 @@ function PronunciationChunk({ referenceText, onComplete }: { referenceText: stri
 
 export default function LessonPage() {
   const params = useParams();
-  const searchParams = useSearchParams();
   const lessonId = params.lessonId as string;
-  const dayOffset = parseInt(searchParams.get('dayOffset') || '0');
-
-  // In a real app, this would be fetched from a service/API
-  const pathLessons = mockMicroLessons.filter(l => 
-      l.dayOffset === dayOffset && 
-      l.cefrLevel === mockUser.cefrLevel
-  ).sort((a,b) => a.lessonIndex - b.lessonIndex);
   
-  const lesson = pathLessons.find(l => l.id === lessonId);
-  const pathLessonIndex = pathLessons.findIndex(l => l.id === lessonId);
+  // Attempt to get lesson and path from cache
+  const lesson = getCachedLesson(lessonId);
+  const pathLessons = getCachedPath();
 
+  const pathLessonIndex = pathLessons.findIndex(l => l.id === lessonId);
+  const dayOffset = lesson?.dayOffset ?? 0;
 
   const [currentChunkIndex, setCurrentChunkIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -199,7 +194,21 @@ export default function LessonPage() {
   }, [lessonId]);
 
   if (!lesson || pathLessonIndex === -1) {
-    notFound();
+    return (
+        <div className="flex flex-col items-center justify-center h-full text-center p-4">
+            <Card className="w-full max-w-md">
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl">Lesson Not Found</CardTitle>
+                    <CardDescription>This lesson might be from a previous session. Please return to the learn page.</CardDescription>
+                </CardHeader>
+                <CardFooter>
+                    <Button className="w-full" asChild>
+                        <Link href="/dashboard/learn">Back to Learn</Link>
+                    </Button>
+                </CardFooter>
+            </Card>
+        </div>
+    )
   }
 
   const chunk = lesson.chunks[currentChunkIndex];
@@ -218,7 +227,6 @@ export default function LessonPage() {
 
     if (isLastChunk) {
         setLessonCompleted(true);
-        // This is where we would navigate to the next lesson or quiz
     } else {
       setCurrentChunkIndex(currentChunkIndex + 1);
     }
@@ -265,7 +273,7 @@ export default function LessonPage() {
                 <CardFooter>
                    {nextLessonId ? (
                          <Button className="w-full" asChild>
-                           <Link href={`/dashboard/learn/${nextLessonId}?dayOffset=${dayOffset}`}>
+                           <Link href={`/dashboard/learn/${nextLessonId}`}>
                                 Next Lesson <ArrowRight className="ml-2 h-4 w-4" />
                             </Link>
                         </Button>

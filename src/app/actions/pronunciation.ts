@@ -5,11 +5,9 @@ import { analyzeSpeechAndProvideFeedback, AnalyzeSpeechAndProvideFeedbackInput }
 export async function analyzePronunciation(input: AnalyzeSpeechAndProvideFeedbackInput) {
     try {
         const result = await analyzeSpeechAndProvideFeedback(input);
-        return result;
+        return { success: true, data: result };
     } catch (error: any) {
         console.error('Error in analyzePronunciation server action:', error);
-        // We re-throw the error so the client-side catch block can handle it.
-        // This ensures the user gets a notification even if the server action fails.
-        throw error;
+        return { success: false, error: error.message || 'An unknown error occurred.' };
     }
 }
