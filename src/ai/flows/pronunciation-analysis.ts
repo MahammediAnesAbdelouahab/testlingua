@@ -33,7 +33,9 @@ const AnalyzeSpeechAndProvideFeedbackOutputSchema = z.object({
   score: z.number().describe('An overall score from 0 to 100.'),
   overallFeedback: z.string().describe('A one-sentence summary of the feedback.'),
   transcript: z.string().describe('The transcribed text.'),
-  words: z.array(z.object({word: z.string(), isCorrect: z.boolean()})).describe('The transcribed words and whether they were pronounced correctly.'),
+  words: z
+    .array(z.object({word: z.string(), isCorrect: z.boolean()}))
+    .describe('The transcribed words and whether they were pronounced correctly.'),
 });
 
 export type AnalyzeSpeechAndProvideFeedbackOutput = z.infer<
