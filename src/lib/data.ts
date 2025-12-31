@@ -1,4 +1,5 @@
 
+
 import type { User, CvProfile, Certificate, UserStats, PlacementTestQuestion, MicroLesson, DailyPath, DailyResult } from './types';
 
 export let mockUser: User = {
@@ -256,4 +257,28 @@ export const placementTestQuestions: PlacementTestQuestion[] = [
     options: ['sight', 'sense', 'view', 'keen eye'],
     answer: 'keen eye',
   },
+];
+
+export const mockDailyPaths: DailyPath[] = [
+    {
+        uid: 'user123',
+        date: new Date().toISOString().split('T')[0],
+        cefrLevel: 'B1',
+        dayOffset: 5,
+        microLessonIds: ['b1_d0_vocab', 'b1_d0_comp', 'b1_d0_pron', 'b1_d0_app'], // Randomized order
+        status: 'unlocked',
+        currentLessonIndex: 0,
+        createdAt: new Date(),
+    }
+];
+
+export const mockDailyResults: DailyResult[] = [
+    {
+        uid: 'user123',
+        date: '2024-07-22', // Yesterday
+        attempts: [{ attemptNumber: 1, quizScore: 80, completedAt: new Date('2024-07-22T15:00:00Z') }],
+        bestScore: 80,
+        passed: true,
+        attemptsRemaining: 1,
+    }
 ];

@@ -1,4 +1,5 @@
 
+
 export type WeeklyMission = {
   weekId: string;
   lessonsTarget: number;
@@ -54,15 +55,6 @@ export type LessonChunk = {
   answer?: string;
   explanation?: string;
   referenceText?: string;
-};
-
-export type Lesson = {
-  id: string;
-  track: "general" | "business" | "medical" | "engineering" | "media";
-  title: string;
-  level: "A1" | "A2" | "B1" | "B2" | "C1";
-  chunks: LessonChunk[];
-  description: string;
 };
 
 export type MicroLesson = {
