@@ -1,0 +1,372 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the LinguaSphere application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role: 'student' or 'teacher'."
+        },
+        "xp": {
+          "type": "number",
+          "description": "The user's total experience points."
+        },
+        "streak": {
+          "type": "number",
+          "description": "The user's current streak."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of when the user was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "displayName",
+        "email",
+        "role",
+        "xp",
+        "streak",
+        "createdAt"
+      ]
+    },
+    "Lesson": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Lesson",
+      "type": "object",
+      "description": "Represents a language lesson.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the lesson."
+        },
+        "track": {
+          "type": "string",
+          "description": "The lesson's track: 'general', 'business', 'medical', 'engineering', or 'media'."
+        },
+        "title": {
+          "type": "string",
+          "description": "The lesson's title."
+        },
+        "level": {
+          "type": "string",
+          "description": "The lesson's level: 'A1', 'A2', 'B1', 'B2', or 'C1'."
+        },
+        "chunks": {
+          "type": "array",
+          "description": "An array of lesson chunks (text, mcq).",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "track",
+        "title",
+        "level",
+        "chunks"
+      ]
+    },
+    "Progress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Progress",
+      "type": "object",
+      "description": "Represents a user's progress on a specific lesson.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the progress entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Progress)"
+        },
+        "lessonId": {
+          "type": "string",
+          "description": "Reference to Lesson. (Relationship: Lesson 1:N Progress)"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Indicates if the lesson is completed."
+        },
+        "score": {
+          "type": "number",
+          "description": "The user's score on the lesson."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp of when the progress was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "lessonId",
+        "completed",
+        "score",
+        "updatedAt"
+      ]
+    },
+    "CulturalCapsule": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CulturalCapsule",
+      "type": "object",
+      "description": "Represents a cultural capsule.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the cultural capsule."
+        },
+        "title": {
+          "type": "string",
+          "description": "The cultural capsule's title."
+        },
+        "region": {
+          "type": "string",
+          "description": "The region the cultural capsule represents."
+        },
+        "shortText": {
+          "type": "string",
+          "description": "A short description of the cultural capsule."
+        },
+        "mediaUrl": {
+          "type": "string",
+          "description": "URL of the media associated with the cultural capsule."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "region",
+        "shortText"
+      ]
+    },
+    "CvProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CvProfile",
+      "type": "object",
+      "description": "Represents a user's CV profile.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CV profile."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 CvProfile)"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "headline": {
+          "type": "string",
+          "description": "The user's professional headline."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A summary of the user's experience."
+        },
+        "skills": {
+          "type": "array",
+          "description": "An array of the user's skills.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "education": {
+          "type": "array",
+          "description": "An array of the user's education history.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "experience": {
+          "type": "array",
+          "description": "An array of the user's work experience.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp of when the CV profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "fullName",
+        "headline",
+        "summary",
+        "skills",
+        "education",
+        "experience",
+        "updatedAt"
+      ]
+    },
+    "Certificate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Certificate",
+      "type": "object",
+      "description": "Represents a user's certificate.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the certificate."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Certificate)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The certificate's title."
+        },
+        "issuedAt": {
+          "type": "string",
+          "description": "Timestamp of when the certificate was issued.",
+          "format": "date-time"
+        },
+        "verificationCode": {
+          "type": "string",
+          "description": "The certificate's verification code."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "issuedAt",
+        "verificationCode"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Each user document is uniquely identified by their userId. This path enforces ownership; only the authenticated user can read/write their own document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/lessons/{lessonId}",
+        "definition": {
+          "entityName": "Lesson",
+          "schema": {
+            "$ref": "#/backend/entities/Lesson"
+          },
+          "description": "Stores language lessons.  Lessons are read-only for all authenticated users, which supports the QAP. All lessons share the same security posture.",
+          "params": [
+            {
+              "name": "lessonId",
+              "description": "The unique identifier for the lesson."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/progress/{progressId}",
+        "definition": {
+          "entityName": "Progress",
+          "schema": {
+            "$ref": "#/backend/entities/Progress"
+          },
+          "description": "Stores user progress on lessons. Each progress document ID will be a combination of userId and lessonId. A user can only read/write their own progress documents. progressId will be created combining userid and lessonid.",
+          "params": [
+            {
+              "name": "progressId",
+              "description": "The unique identifier for the progress entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/culturalCapsules/{capsuleId}",
+        "definition": {
+          "entityName": "CulturalCapsule",
+          "schema": {
+            "$ref": "#/backend/entities/CulturalCapsule"
+          },
+          "description": "Stores cultural capsules. Cultural capsules are read-only for all authenticated users. All cultural capsules share the same security posture, which supports the QAP.",
+          "params": [
+            {
+              "name": "capsuleId",
+              "description": "The unique identifier for the cultural capsule."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/cvProfiles/{userId}",
+        "definition": {
+          "entityName": "CvProfile",
+          "schema": {
+            "$ref": "#/backend/entities/CvProfile"
+          },
+          "description": "Stores user CV profiles. Each user can only read/write their own CV profile, enforcing ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/certificates/{certificateId}",
+        "definition": {
+          "entityName": "Certificate",
+          "schema": {
+            "$ref": "#/backend/entities/Certificate"
+          },
+          "description": "Stores user certificates. Each user can only read their own certificates, and writing is restricted (admin-only).",
+          "params": [
+            {
+              "name": "certificateId",
+              "description": "The unique identifier for the certificate."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the LinguaSphere application, emphasizing security, scalability, and maintainability. It leverages path-based ownership for user-specific data and a segregation approach for lessons and cultural capsules. Authorization independence is achieved by avoiding `get()` calls in security rules, ensuring atomic operations. The structure facilitates secure `list` operations via structural segregation. Specifically, users' data like CV profiles and certificates are stored under their respective user IDs, lessons and cultural capsules are segregated into collections with read-only access for authenticated users, and user progress is tracked under a dedicated collection. This design adheres to DBAC principles and avoids custom claims, relying solely on `request.auth.uid` for authorization."
+  }
+}

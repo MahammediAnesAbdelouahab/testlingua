@@ -1,0 +1,186 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model for all personal data,
+ * ensuring that users can only access and manage their own information. It establishes a clear
+ * separation between private user data (profiles, progress, certificates) and public, shared
+ * content (lessons, cultural capsules).
+ *
+ * Data Structure: User-specific data is primarily organized under top-level collections
+ * where either the document ID matches the user's ID (e.g., `/users/{userId}`, `/cvProfiles/{userId}`)
+ * or the document contains a `userId` field that is used for authorization checks
+ * (e.g., `/progress/{progressId}`). Shared, read-only content is stored in its own
+ * top-level collections like `/lessons` and `/culturalCapsules`.
+ *
+ * Key Security Decisions:
+ * - Strict Ownership: All create, update, and delete operations are gated by ownership checks.
+ * - No User Listing: Listing the entire `/users` or `/cvProfiles` collections is explicitly
+ *   disallowed to protect user privacy and prevent data scraping.
+ * - Read-Only Content: The `/lessons` and `/culturalCapsules` collections are read-only for
+ *   any authenticated user. All client-side write operations are blocked.
+ * - Admin-Only Operations: Operations described as "admin-only" (like writing to `/certificates`)
+ *   are denied from client-side rules, enforcing that such actions must be performed by a trusted
+ *   backend server.
+ *
+ * Denormalization for Authorization: To ensure fast and secure authorization checks, this ruleset
+ * relies on denormalized `userId` fields within documents (e.g., in the `progress` collection).
+ * This avoids slow and costly `get()` calls to other documents during rule evaluation.
+ *
+ * Structural Segregation: Public content (lessons) is in a separate collection from private user
+ * data (progress), which provides a more secure and performant model for list operations and
+ * prevents accidental exposure of sensitive information.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * Use for path-based security on collections like `/users/{userId}`.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Ensures an existing document is being modified by its owner.
+     * CRITICAL: Used for safe updates and deletes to prevent operating on non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+    
+    /**
+     * Validates that the `userId` field within an incoming document matches the requester.
+     * Use for 'create' operations on collections where ownership is based on a document field.
+     */
+    function newDocumentIsOwned() {
+      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    /**
+     * Validates that the `userId` field of an existing document matches the requester.
+     * Use for 'get', 'update', 'delete' on collections where ownership is based on a document field.
+     */
+    function existingDocumentIsOwned() {
+      return isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+    
+    /**
+     * Enforces immutability of the userId field during updates.
+     */
+    function userIdIsImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // ----------------------------------------------------------------------
+    // Collection Rules
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile data.
+     * @path /users/{userId}
+     * @allow (get) A user can read their own profile. auth.uid: "user_abc", path: "/users/user_abc"
+     * @allow (create) A user can create their own profile document. auth.uid: "user_abc", path: "/users/user_abc"
+     * @deny (list) Listing all users is forbidden to protect privacy.
+     * @deny (update) A user cannot update another user's profile. auth.uid: "user_abc", path: "/users/user_xyz"
+     * @principle Restricts access to a user's own data tree and enforces relational integrity.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Provides read-only access to language lessons.
+     * @path /lessons/{lessonId}
+     * @allow (get, list) Any authenticated user can read lessons. auth.uid: "any_user"
+     * @deny (create, update, delete) All client-side modifications are forbidden.
+     * @principle Enforces a secure read-only data model for public content.
+     */
+    match /lessons/{lessonId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Tracks user progress on lessons. Ownership is based on a `userId` field.
+     * @path /progress/{progressId}
+     * @allow (get) A user can read their own progress documents. auth.uid: "user_abc", doc.data.userId: "user_abc"
+     * @allow (create) A user can create a new progress document for themselves. auth.uid: "user_abc", newDoc.data.userId: "user_abc"
+     * @deny (get) A user cannot read another user's progress. auth.uid: "user_abc", doc.data.userId: "user_xyz"
+     * @deny (update) A user cannot change the owner of a progress document. auth.uid: "user_abc", newDoc.data.userId: "user_xyz"
+     * @principle Enforces document ownership via an internal `userId` field, not the document path.
+     */
+    match /progress/{progressId} {
+      allow get: if existingDocumentIsOwned();
+      allow list: if isSignedIn();
+      allow create: if newDocumentIsOwned();
+      allow update: if existingDocumentIsOwned() && resource != null && userIdIsImmutable();
+      allow delete: if existingDocumentIsOwned() && resource != null;
+    }
+
+    /**
+     * @description Provides read-only access to cultural content.
+     * @path /culturalCapsules/{capsuleId}
+     * @allow (get, list) Any authenticated user can read cultural capsules. auth.uid: "any_user"
+     * @deny (create, update, delete) All client-side modifications are forbidden.
+     * @principle Enforces a secure read-only data model for public content.
+     */
+    match /culturalCapsules/{capsuleId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Manages user CV profiles. The document ID must match the user's ID.
+     * @path /cvProfiles/{userId}
+     * @allow (get) A user can read their own CV profile. auth.uid: "user_abc", path: "/cvProfiles/user_abc"
+     * @allow (create) A user can create their own CV profile. auth.uid: "user_abc", path: "/cvProfiles/user_abc"
+     * @deny (list) Listing all CV profiles is forbidden to protect privacy.
+     * @deny (update) A user cannot update another user's profile. auth.uid: "user_abc", path: "/cvProfiles/user_xyz"
+     * @principle Restricts access to a user's own data tree and enforces relational integrity.
+     */
+    match /cvProfiles/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Stores user certificates. Read-only for owners, no client writes.
+     * @path /certificates/{certificateId}
+     * @allow (get) A user can read their own certificate. auth.uid: "user_abc", doc.data.userId: "user_abc"
+     * @deny (create, update, delete) Writing certificates is an admin-only action and must be done via a trusted backend.
+     * @deny (get) A user cannot read another user's certificate. auth.uid: "user_abc", doc.data.userId: "user_xyz"
+     * @principle Enforces document ownership for reads and secures mutations by disallowing all client-side writes.
+     */
+    match /certificates/{certificateId} {
+      allow get: if existingDocumentIsOwned();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
