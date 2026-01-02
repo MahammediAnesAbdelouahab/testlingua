@@ -47,7 +47,7 @@ export function AppSidebar({ className, onLinkClick }: AppSidebarProps) {
       <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
         <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
           <Image src="/logo.png" alt="LinguaSphere Logo" width={100} height={100} />
-          <Image src="/nn.png" alt="LinguaSphere" width="120" height="40" />
+          <Image src="/nn1.png" alt="LinguaSphere" width="120" height="40" />
         </Link>
          {/* Optional: Add a close button for the floating sidebar view */}
          <Button variant="ghost" size="icon" className="ml-auto md:hidden" onClick={onLinkClick}>
