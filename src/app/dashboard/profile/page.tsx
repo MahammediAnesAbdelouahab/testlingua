@@ -116,6 +116,13 @@ function TeacherAccessCard() {
             Teacher Suite is enabled for your account.
           </CardDescription>
         </CardHeader>
+         <CardContent>
+            <Button variant="outline" asChild>
+              <Link href="/dashboard/teach">
+                Go to Teacher Suite
+              </Link>
+            </Button>
+        </CardContent>
       </Card>
     );
   }

@@ -5,6 +5,7 @@ import { GraduationCap, LayoutGrid, Lightbulb, Users, BarChart3, Lock } from 'lu
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/context/user-context";
+import { LessonDesigner } from "@/components/lesson-designer";
 
 function TeacherDashboard() {
   return (
@@ -40,16 +41,17 @@ function TeacherDashboard() {
         </Card>
       </div>
 
+       <Card>
+          <CardHeader>
+              <CardTitle className="font-headline flex items-center gap-2"><LayoutGrid/> AI Lesson Designer</CardTitle>
+              <CardDescription>Create custom English lessons for specific learning objectives using AI.</CardDescription>
+          </CardHeader>
+          <CardContent>
+              <LessonDesigner />
+          </CardContent>
+      </Card>
+
        <div className="grid gap-6 md:grid-cols-2">
-           <Card className="flex flex-col">
-                <CardHeader>
-                    <CardTitle className="font-headline flex items-center gap-2"><LayoutGrid/> Lesson Designer</CardTitle>
-                    <CardDescription>Create and manage your custom English lessons for specific learning objectives.</CardDescription>
-                </CardHeader>
-                <CardContent className="flex-grow flex items-end">
-                    <Button disabled>Coming Soon</Button>
-                </CardContent>
-            </Card>
             <Card className="flex flex-col">
                 <CardHeader>
                     <CardTitle className="font-headline flex items-center gap-2"><Lightbulb/> ESP Assistant</CardTitle>
@@ -95,10 +97,10 @@ function AccessDenied() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <p className="text-muted-foreground">
-                        The Teacher Suite provides tools for creating lessons and managing students. If you are an educator and would like access, please contact our support team to upgrade your account.
+                        The Teacher Suite provides tools for creating lessons and managing students. If you are an educator, you can enable teacher access on your profile page.
                     </p>
                     <Button asChild>
-                        <Link href="/dashboard">Back to Dashboard</Link>
+                        <Link href="/dashboard/profile">Go to Profile</Link>
                     </Button>
                 </CardContent>
             </Card>
