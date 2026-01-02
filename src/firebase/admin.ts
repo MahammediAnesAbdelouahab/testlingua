@@ -18,9 +18,17 @@ function getInitializedAdminApp(): App {
     
     let serviceAccount;
     try {
-        serviceAccount = JSON.parse(serviceAccountEnv);
+        // The environment variable might be a base64 encoded string or just a plain JSON string.
+        // It's safer to try parsing directly, and if that fails, assume it's base64.
+        try {
+            serviceAccount = JSON.parse(serviceAccountEnv);
+        } catch (e) {
+            // If direct parsing fails, try decoding from Base64
+            const decodedString = Buffer.from(serviceAccountEnv, 'base64').toString('utf-8');
+            serviceAccount = JSON.parse(decodedString);
+        }
     } catch (e: any) {
-        throw new Error(`Failed to parse FIREBASE_SERVICE_ACCOUNT: ${e.message}`);
+        throw new Error(`Failed to parse FIREBASE_SERVICE_ACCOUNT. Ensure it's a valid JSON or a Base64 encoded JSON string. Error: ${e.message}`);
     }
 
     const appOptions: AppOptions = {
