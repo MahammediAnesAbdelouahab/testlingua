@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { DailyPath, AnalyzeSpeechAndProvideFeedbackOutput, MicroLesson } from '@/lib/types';
+import { AnalyzeSpeechAndProvideFeedbackOutput, MicroLesson } from '@/lib/types';
 import { analyzePronunciation } from '@/app/actions/pronunciation';
 import { getCachedLesson, getCachedPath } from '@/lib/lesson-cache';
 
@@ -168,11 +168,8 @@ export default function LessonPage() {
   const params = useParams();
   const lessonId = params.lessonId as string;
   
-  // Attempt to get lesson and path from cache
-  const lesson = getCachedLesson(lessonId);
-  const pathLessons = getCachedPath();
-
-  const pathLessonIndex = pathLessons.findIndex(l => l.id === lessonId);
+  const [lesson, setLesson] = useState<MicroLesson | null>(null);
+  const [pathLessons, setPathLessons] = useState<MicroLesson[]>([]);
   
   const [currentChunkIndex, setCurrentChunkIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -183,6 +180,14 @@ export default function LessonPage() {
   const [pronunciationChunkCompleted, setPronunciationChunkCompleted] = useState(false);
   
   useEffect(() => {
+    // Attempt to get lesson and path from cache on client-side
+    const cachedLesson = getCachedLesson(lessonId);
+    const cachedPath = getCachedPath();
+    if (cachedLesson) {
+        setLesson(cachedLesson);
+        setPathLessons(cachedPath);
+    }
+
     // Reset state when lesson changes
     setCurrentChunkIndex(0);
     setSelectedOption(null);
@@ -215,6 +220,7 @@ export default function LessonPage() {
   const chunkProgress = ((currentChunkIndex + 1) / lesson.chunks.length) * 100;
   const isLastChunk = currentChunkIndex === lesson.chunks.length - 1;
   
+  const pathLessonIndex = pathLessons.findIndex(l => l.id === lessonId);
   const isLastLessonInPath = pathLessonIndex === pathLessons.length - 1;
   const nextLessonId = !isLastLessonInPath ? pathLessons[pathLessonIndex + 1]?.id : null;
 
@@ -378,3 +384,5 @@ export default function LessonPage() {
     </div>
   );
 }
+
+    

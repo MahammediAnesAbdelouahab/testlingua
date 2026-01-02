@@ -10,7 +10,7 @@ interface UserContextType {
   user: AuthUser | null;
   userData: AppUser | null;
   isUserLoading: boolean;
-  setUser: (user: AppUser) => void; // This might be deprecated or used for specific updates
+  setUser: (user: AppUser) => void; 
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -23,23 +23,23 @@ export function UserProvider({ children }: { children: ReactNode }) {
     authUser ? doc(firestore, 'users', authUser.uid) : null
   , [firestore, authUser]);
 
-  const { data: userData, isLoading: isDataLoading } = useDoc<AppUser>(userDocRef);
+  const { data: userDataFromHook, isLoading: isDataLoading } = useDoc<AppUser>(userDocRef);
 
   const [currentUserData, setCurrentUserData] = useState<AppUser | null>(null);
 
   useEffect(() => {
-    if (userData) {
+    if (userDataFromHook) {
       // Firebase Timestamps need to be converted to JS Dates
       const formattedData = {
-          ...userData,
-          createdAt: userData.createdAt?.toDate ? userData.createdAt.toDate() : new Date(),
-          lastActiveAt: userData.lastActiveAt?.toDate ? userData.lastActiveAt.toDate() : new Date(),
+          ...userDataFromHook,
+          createdAt: userDataFromHook.createdAt?.toDate ? userDataFromHook.createdAt.toDate() : new Date(),
+          lastActiveAt: userDataFromHook.lastActiveAt?.toDate ? userDataFromHook.lastActiveAt.toDate() : new Date(),
       };
       setCurrentUserData(formattedData as AppUser);
     } else {
         setCurrentUserData(null);
     }
-  }, [userData]);
+  }, [userDataFromHook]);
 
 
   // This function is kept for compatibility but might need re-evaluation
@@ -67,3 +67,5 @@ export function useUser() {
 
 // Export the auth hook directly from here for convenience
 export const useAuth = useFirebaseAuth;
+
+    
