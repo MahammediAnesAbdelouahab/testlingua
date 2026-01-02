@@ -1,10 +1,11 @@
+
 'use server';
 
 import { doc, updateDoc } from 'firebase/firestore';
 import { revalidatePath } from 'next/cache';
 import { getFirebaseAdmin } from '@/firebase/admin';
 
-const TEACHER_SECRET_CODE = 'SUPER-TEACHER-2024';
+const TEACHER_SECRET_CODE = 'TEACHER';
 
 export async function upgradeToTeacher(userId: string, code: string) {
   if (code !== TEACHER_SECRET_CODE) {
