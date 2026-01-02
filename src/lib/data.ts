@@ -65,28 +65,31 @@ export let mockProgress: Progress[] = [
     {id: 'prog2', uid: 'user123', lessonId: 'b1_d0_app', completed: false, score: 0, updatedAt: new Date() }
 ];
 
-export const mockMicroLessons: MicroLesson[] = Array.from({ length: 14 }).flatMap((_, dayIndex) => ([
+const cefrLevels: ("A1" | "A2" | "B1" | "B2" | "C1")[] = ["A1", "A2", "B1", "B2", "C1"];
+
+export const mockMicroLessons: MicroLesson[] = cefrLevels.flatMap(level => 
+    Array.from({ length: 14 }).flatMap((_, dayIndex) => ([
     {
-        id: `b1_d${dayIndex}_l1`,
-        cefrLevel: 'B1',
+        id: `${level.toLowerCase()}_d${dayIndex}_l1`,
+        cefrLevel: level,
         dayOffset: dayIndex,
         lessonIndex: 1,
         type: 'vocabulary',
-        title: `Day ${dayIndex+1}: Key Vocabulary`,
+        title: `${level} - Day ${dayIndex+1}: Key Vocabulary`,
         estimatedMinutes: 4,
         chunks: [
-            { type: 'text', content: `Welcome to Day ${dayIndex+1}. Let's learn some useful vocabulary.` },
+            { type: 'text', content: `Welcome to Day ${dayIndex+1}. Let's learn some useful vocabulary for the ${level} level.` },
             { type: 'mcq', content: 'What does "ubiquitous" mean?', options: ['Everywhere', 'Rare', 'Complex'], answer: 'Everywhere', explanation: '"Ubiquitous" means present, appearing, or found everywhere.' },
             { type: 'mcq', content: 'What is a "prerequisite"?', options: ['A reward', 'A requirement before something else can happen', 'A summary'], answer: 'A requirement before something else can happen', explanation: 'Like a key, you need it to unlock the next step.' },
         ]
     },
     {
-        id: `b1_d${dayIndex}_l2`,
-        cefrLevel: 'B1',
+        id: `${level.toLowerCase()}_d${dayIndex}_l2`,
+        cefrLevel: level,
         dayOffset: dayIndex,
         lessonIndex: 2,
         type: 'pronunciation',
-        title: `Day ${dayIndex+1}: Pronunciation Practice`,
+        title: `${level} - Day ${dayIndex+1}: Pronunciation Practice`,
         estimatedMinutes: 5,
         chunks: [
             { type: 'text', content: 'Time to practice your speaking. Clear pronunciation is essential for good communication.' },
@@ -96,12 +99,12 @@ export const mockMicroLessons: MicroLesson[] = Array.from({ length: 14 }).flatMa
         ]
     },
     {
-        id: `b1_d${dayIndex}_l3`,
-        cefrLevel: 'B1',
+        id: `${level.toLowerCase()}_d${dayIndex}_l3`,
+        cefrLevel: level,
         dayOffset: dayIndex,
         lessonIndex: 3,
         type: 'comprehension',
-        title: `Day ${dayIndex+1}: Reading Comprehension`,
+        title: `${level} - Day ${dayIndex+1}: Reading Comprehension`,
         estimatedMinutes: 5,
         chunks: [
             { type: 'text', content: 'Read the following short paragraph: "The CEO announced that the company\'s profits had increased by 15% in the last quarter, largely due to a successful new marketing campaign. She attributed the success to the team\'s innovative approach."' },
@@ -110,12 +113,12 @@ export const mockMicroLessons: MicroLesson[] = Array.from({ length: 14 }).flatMa
         ]
     },
     {
-        id: `b1_d${dayIndex}_l4`,
-        cefrLevel: 'B1',
+        id: `${level.toLowerCase()}_d${dayIndex}_l4`,
+        cefrLevel: level,
         dayOffset: dayIndex,
         lessonIndex: 4,
         type: 'grammar',
-        title: `Day ${dayIndex+1}: Grammar Application`,
+        title: `${level} - Day ${dayIndex+1}: Grammar Application`,
         estimatedMinutes: 4,
         chunks: [
             { type: 'text', content: 'Let\'s practice using the past perfect tense. It is used to talk about an action that happened before another action in the past.' },
@@ -123,7 +126,8 @@ export const mockMicroLessons: MicroLesson[] = Array.from({ length: 14 }).flatMa
             { type: 'mcq', content: 'She told me she ______ her homework.', options: ['has finished', 'had finished', 'finished'], answer: 'had finished', explanation: 'Finishing the homework happened before she told you.' },
         ]
     },
-]));
+]))
+);
 
 
 export const mockCvProfile: CvProfile = {
@@ -288,10 +292,10 @@ export const mockDailyResults: DailyResult[] = [
     {
         uid: 'user123',
         date: '2024-07-22', // Yesterday
+        quizScore: 80,
+        passed: true,
         attempts: [{ attemptNumber: 1, quizScore: 80, completedAt: new Date('2024-07-22T15:00:00Z') }],
         bestScore: 80,
-        passed: true,
         attemptsRemaining: 1,
-        quizScore: 80,
     }
 ];

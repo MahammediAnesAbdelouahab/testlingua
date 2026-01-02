@@ -186,6 +186,10 @@ export default function LessonPage() {
     if (cachedLesson) {
         setLesson(cachedLesson);
         setPathLessons(cachedPath);
+    } else {
+        // Handle case where lesson is not in cache (e.g., direct navigation)
+        // In a real app, you'd fetch from a server here.
+        // For now, we show a not found state.
     }
 
     // Reset state when lesson changes
@@ -384,5 +388,3 @@ export default function LessonPage() {
     </div>
   );
 }
-
-    
