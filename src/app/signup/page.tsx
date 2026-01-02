@@ -100,17 +100,15 @@ export default function SignupPage() {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
       <Card className="mx-auto w-full max-w-sm">
-        <CardHeader className="text-center">
-           <div className="flex justify-center pt-8">
-            <Image src="/logo.png" alt="LinguaSphere Logo" width={300} height={300} />
+        <CardContent className="flex flex-col items-center p-6">
+          <div className="mb-4">
+            <Image src="/logo.png" alt="LinguaSphere Logo" width={250} height={250} />
           </div>
-        </CardHeader>
-        <CardContent>
-          <CardDescription className="text-center text-base pb-4">
+          <CardDescription className="text-center text-lg mb-6">
             Start your language learning journey today.
           </CardDescription>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleSignup)} className="grid gap-4">
+            <form onSubmit={form.handleSubmit(handleSignup)} className="grid gap-4 w-full">
               <FormField
                 control={form.control}
                 name="displayName"
