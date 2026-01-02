@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Target, BookOpen, Mic, FileText, Check, Library } from 'lucide-react';
+import { Target, BookOpen, Mic, FileText, Check, Library, SpellCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -76,9 +76,11 @@ export default function LearnPage() {
                             </Card>
                         )})}
                     </div>
-                    <Button asChild size="lg" className="w-full">
-                        <Link href={`/dashboard/learn/${availableLessons[0].id}`}>Start First Lesson</Link>
-                    </Button>
+                    {availableLessons.length > 0 &&
+                        <Button asChild size="lg" className="w-full">
+                            <Link href={`/dashboard/learn/${availableLessons[0].id}`}>Start First Lesson</Link>
+                        </Button>
+                    }
                 </CardContent>
             </Card>
         );
@@ -101,6 +103,21 @@ export default function LearnPage() {
             </Button>
         </div>
       </div>
+
+      <Card>
+          <CardHeader>
+              <CardTitle className="font-headline flex items-center gap-2">
+                  <SpellCheck className="text-blue-500" />
+                  AI Grammar Checker
+              </CardTitle>
+              <CardDescription>Practice your writing and get instant feedback from our AI assistant.</CardDescription>
+          </CardHeader>
+          <CardContent>
+              <Button asChild>
+                  <Link href="/dashboard/learn/grammar-checker">Open Grammar Checker</Link>
+              </Button>
+          </CardContent>
+      </Card>
       
       {renderStatusCard()}
       
