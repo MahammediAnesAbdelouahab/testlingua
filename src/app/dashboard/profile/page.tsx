@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { mockUserStats } from "@/lib/data";
 import { useUser } from "@/context/user-context";
-import { Edit, HelpCircle, BookOpen, Target, Loader2, KeyRound } from "lucide-react";
+import { Edit, HelpCircle, BookOpen, Target, Loader2, KeyRound, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -17,8 +17,6 @@ import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 import { useFirestore } from "@/firebase";
 import { doc, updateDoc } from "firebase/firestore";
-import { Input } from "@/components/ui/input";
-import { upgradeToTeacher } from "@/app/actions/user";
 
 
 function MoodCheck() {
@@ -79,72 +77,64 @@ function MoodCheck() {
     );
 }
 
-function UpgradeToTeacherCard() {
+function TeacherAccessCard() {
   const { user, userData } = useUser();
+  const firestore = useFirestore();
   const { toast } = useToast();
-  const [code, setCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  const handleUpgrade = async () => {
+    if (!user) return;
+    setIsLoading(true);
+    
+    const userDocRef = doc(firestore, "users", user.uid);
+    try {
+        await updateDoc(userDocRef, { role: 'teacher' });
+        toast({
+            title: "Upgrade Successful!",
+            description: "You now have teacher access. The page will reload to apply changes.",
+        });
+        setTimeout(() => window.location.reload(), 1500);
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Upgrade Failed",
+            description: error.message || "Could not update your role. Please check security rules.",
+        });
+        setIsLoading(false);
+    }
+  };
 
   if (userData?.role === 'teacher') {
     return (
       <Card>
         <CardHeader>
           <CardTitle className="font-headline flex items-center gap-2">
-            <KeyRound /> Teacher Account
+            <CheckCircle className="text-green-500"/> Teacher Account
           </CardTitle>
           <CardDescription>
-            You already have teacher access. You can create lessons and manage students from the "Teach" tab.
+            Teacher Suite is enabled for your account.
           </CardDescription>
         </CardHeader>
       </Card>
     );
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !code) return;
-    setIsLoading(true);
-
-    const result = await upgradeToTeacher(user.uid, code);
-
-    if (result.success) {
-      toast({
-        title: 'Upgrade Successful!',
-        description: 'You now have teacher access. Welcome to the Teacher Suite!',
-      });
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Upgrade Failed',
-        description: result.error || 'An unknown error occurred.',
-      });
-    }
-    setIsLoading(false);
-  };
-
   return (
     <Card>
       <CardHeader>
         <CardTitle className="font-headline flex items-center gap-2">
-          <KeyRound /> Upgrade to Teacher Account
+          <KeyRound /> Teacher Access
         </CardTitle>
         <CardDescription>
-          If you have a teacher access code, enter it here to unlock the Teacher Suite.
+          Enable teacher access to create lessons and manage student classrooms. This is a one-time action for this MVP.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="flex items-center gap-2">
-          <Input 
-            placeholder="Enter secret code" 
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            disabled={isLoading}
-          />
-          <Button type="submit" disabled={isLoading || !code.trim()}>
+          <Button onClick={handleUpgrade} disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Upgrade
+            Enable Teacher Access
           </Button>
-        </form>
       </CardContent>
     </Card>
   );
@@ -212,7 +202,7 @@ export default function ProfilePage() {
               </Button>
             </CardContent>
           </Card>
-          <UpgradeToTeacherCard />
+          <TeacherAccessCard />
         </div>
         <div className="md:col-span-2 space-y-6">
             <Card>

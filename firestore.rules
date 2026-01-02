@@ -91,6 +91,7 @@ service cloud.firestore {
      * @path /users/{userId}
      * @allow (get) A user can read their own profile. auth.uid: "user_abc", path: "/users/user_abc"
      * @allow (create) A user can create their own profile document. auth.uid: "user_abc", path: "/users/user_abc"
+     * @allow (update) A user can update their own profile, including changing their role to 'teacher'.
      * @deny (list) Listing all users is forbidden to protect privacy.
      * @deny (update) A user cannot update another user's profile. auth.uid: "user_abc", path: "/users/user_xyz"
      * @principle Restricts access to a user's own data tree and enforces relational integrity.
@@ -99,7 +100,11 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if false;
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId) && userIdIsImmutable();
+      // Allow user to update their own profile.
+      // Allow role to be changed only to 'teacher' and only once.
+      allow update: if isOwner(userId)
+                    && (request.resource.data.role == 'teacher' || request.resource.data.role == resource.data.role)
+                    && userIdIsImmutable();
       allow delete: if false;
     }
 

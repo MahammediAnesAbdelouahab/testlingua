@@ -3,18 +3,13 @@
 
 import { ArrowRight, Lock, type LucideIcon, Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/context/user-context';
-import { upgradeToTeacher } from '@/app/actions/user';
+
 
 interface DashboardModuleCardProps {
   icon: LucideIcon;
@@ -29,79 +24,6 @@ interface DashboardModuleCardProps {
   textColor?: string;
   progressColor?: string;
   disabled?: boolean;
-}
-
-
-function UpgradeToTeacherDialog({ children }: { children: React.ReactNode }) {
-  const { user } = useUser();
-  const { toast } = useToast();
-  const [code, setCode] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [open, setOpen] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !code) return;
-    setIsLoading(true);
-
-    const result = await upgradeToTeacher(user.uid, code);
-
-    if (result.success) {
-      toast({
-        title: 'Upgrade Successful!',
-        description: 'You now have teacher access. The page will reload to apply changes.',
-      });
-      // A simple way to refresh the user's state is to reload the page.
-      window.location.reload(); 
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Upgrade Failed',
-        description: result.error || 'An unknown error occurred.',
-      });
-    }
-    setIsLoading(false);
-    if (result.success) {
-      setOpen(false);
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {children}
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Teacher Access Required</DialogTitle>
-          <DialogDescription>
-            This feature is for teachers. If you have an access code, enter it below to unlock the Teacher Suite.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="teacher-code">Secret Code</Label>
-            <Input
-              id="teacher-code"
-              placeholder="Enter your teacher code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              disabled={isLoading}
-            />
-          </div>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="secondary">Cancel</Button>
-            </DialogClose>
-            <Button type="submit" disabled={isLoading || !code.trim()}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Unlock
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
 }
 
 
@@ -165,11 +87,11 @@ export function DashboardModuleCard({
       </CardContent>
       <CardFooter className={cn("p-4 pt-0", disabled && `bg-orange-50/20 dark:bg-orange-950/10`)}>
         {disabled ? (
-           <UpgradeToTeacherDialog>
-            <Button className="w-full" variant="outline">
-              <Lock className="mr-2 h-4 w-4" /> Teacher only
+            <Button asChild className="w-full" variant="outline">
+              <Link href="/dashboard/profile">
+                <Lock className="mr-2 h-4 w-4" /> Teacher only
+              </Link>
             </Button>
-           </UpgradeToTeacherDialog>
         ) : (
             <Button asChild className="w-full">
               <Link href={href}>
