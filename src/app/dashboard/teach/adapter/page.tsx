@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -10,16 +11,13 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Wand2, BookOpen, Check, X, Save, ArrowLeft } from 'lucide-react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { createLessonWithAI } from '@/app/actions/lessons';
 import type { LessonChunkGenerationOutput } from '@/lib/types';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 
 const formSchema = z.object({
   topic: z.string().min(3, { message: 'Topic must be at least 3 characters.' }),
-  level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1']),
   chunkCount: z.coerce.number().min(2).max(8).default(4),
 });
 
@@ -32,7 +30,7 @@ export default function LessonAdapterPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { topic: '', level: 'B1', chunkCount: 4 },
+    defaultValues: { topic: '', chunkCount: 4 },
   });
 
   async function onSubmit(values: FormValues) {
@@ -138,17 +136,16 @@ export default function LessonAdapterPage() {
         <Card>
             <CardHeader>
                 <CardTitle>Create a new English-based Lesson</CardTitle>
-                <CardDescription>This tool will help you break down a topic from your field into simple, level-appropriate English chunks for your students.</CardDescription>
+                <CardDescription>This tool will help you break down a topic from your field into simple, intermediate-level English chunks for your students.</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <FormField
                         control={form.control}
                         name="topic"
                         render={({ field }) => (
-                        <FormItem className="md:col-span-2">
+                        <FormItem>
                             <FormLabel>Your Subject Topic</FormLabel>
                             <FormControl>
                             <Input placeholder="e.g., 'Introduction to Photosynthesis' or 'Principles of Microeconomics'" {...field} />
@@ -160,32 +157,6 @@ export default function LessonAdapterPage() {
                         </FormItem>
                         )}
                     />
-                    <FormField
-                        control={form.control}
-                        name="level"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Student English Level</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                                <SelectTrigger>
-                                <SelectValue placeholder="Select a level" />
-                                </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                {['A1', 'A2', 'B1', 'B2', 'C1'].map(lvl => (
-                                <SelectItem key={lvl} value={lvl}>{lvl}</SelectItem>
-                                ))}
-                            </SelectContent>
-                            </Select>
-                            <FormDescription>
-                                CEFR level of the students.
-                            </FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                    </div>
                     <Button type="submit" disabled={isGenerating}>
                     {isGenerating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     <Wand2 className="mr-2 h-4 w-4" />

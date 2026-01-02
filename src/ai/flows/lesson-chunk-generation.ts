@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -13,7 +14,6 @@ import {z} from 'genkit';
 
 const LessonChunkGenerationInputSchema = z.object({
   topic: z.string().describe('The topic of the lesson.'),
-  level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1']).describe('The difficulty level of the lesson.'),
   chunkCount: z.number().min(1).max(10).default(3).describe('The number of chunks to generate'),
 });
 export type LessonChunkGenerationInput = z.infer<typeof LessonChunkGenerationInputSchema>;
@@ -38,15 +38,15 @@ const prompt = ai.definePrompt({
   name: 'lessonChunkGenerationPrompt',
   input: {schema: LessonChunkGenerationInputSchema},
   output: {schema: LessonChunkGenerationOutputSchema},
-  prompt: `You are an expert language teacher who creates engaging and effective lessons.
+  prompt: `You are an expert curriculum designer helping a subject-matter expert adapt their material for an English-language classroom.
 
-  Generate {{chunkCount}} lesson chunks for a lesson on the topic of "{{topic}}" for level {{level}}.
+  Generate {{chunkCount}} lesson chunks for a lesson on the topic of "{{topic}}".
 
-  Each chunk should be of type "text" or "mcq".
+  The content should be at an intermediate English level (roughly B1-B2), suitable for students learning a new academic subject. Keep language clear and concise.
+
+  Each chunk should be of type "text" (for explanations) or "mcq" (for checking comprehension).
 
   If the chunk is of type "mcq", generate 3-5 plausible options and mark the correct answer.
-
-  Ensure the content is appropriate for the specified level and topic.
 
   Return the chunks in the following JSON format:
   {{output}}
