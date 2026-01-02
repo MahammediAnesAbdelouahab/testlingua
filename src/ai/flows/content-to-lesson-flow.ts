@@ -45,7 +45,7 @@ const prompt = ai.definePrompt({
 
   **Your Task:**
   1.  **Create a Title:** Generate a concise title for the lesson based on the raw content.
-  2.  **Structure into Sections:** Divide the lesson into logical sections (e.g., Introduction, Core Concept, Example, Activity, Conclusion). For each section, provide a `title` and an `estimatedMinutes`.
+  2.  **Structure into Sections:** Divide the lesson into logical sections (e.g., Introduction, Core Concept, Example, Activity, Conclusion). For each section, provide a title and an estimatedMinutes.
   3.  **Adapt Content:** For each section, break the raw content down into digestible "text" chunks. Simplify vocabulary and sentence structure to match the specified **Audience Level**.
   4.  **Incorporate Interaction:**
       - After every 1-2 text chunks, create a multiple-choice question ("mcq") chunk to check for understanding. MCQs should have 3-4 options, a correct answer, and an explanation.
