@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -8,12 +9,14 @@ import { z } from 'zod';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Wand2, BookOpen, Check, X, Save, ArrowLeft, FileText } from 'lucide-react';
+import { Loader2, Wand2, BookOpen, Check, X, Save, ArrowLeft, FileText, Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { createLessonFromContent } from '@/app/actions/lessons';
-import type { LessonChunkGenerationOutput } from '@/lib/types';
+import type { ContentFlowGenerationOutput } from '@/ai/flows/content-to-lesson-flow';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const formSchema = z.object({
   rawContent: z.string().min(50, { message: 'Content must be at least 50 characters long to be analyzed.' }),
@@ -23,7 +26,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function ContentFlowPage() {
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedLesson, setGeneratedLesson] = useState<LessonChunkGenerationOutput | null>(null);
+  const [generatedPlan, setGeneratedPlan] = useState<ContentFlowGenerationOutput | null>(null);
   const { toast } = useToast();
 
   const form = useForm<FormValues>({
@@ -33,15 +36,15 @@ export default function ContentFlowPage() {
 
   async function onSubmit(values: FormValues) {
     setIsGenerating(true);
-    setGeneratedLesson(null);
+    setGeneratedPlan(null);
 
     const result = await createLessonFromContent(values);
 
     if (result.success && result.data) {
-      setGeneratedLesson(result.data);
+      setGeneratedPlan(result.data);
       toast({
-        title: 'Lesson Flow Generated!',
-        description: 'Review your new lesson chunks below.',
+        title: 'Lesson Plan Generated!',
+        description: 'Review your new lesson plan below.',
       });
     } else {
       toast({
@@ -59,56 +62,65 @@ export default function ContentFlowPage() {
       title: 'Lesson Saved (Simulated)',
       description: 'Your new lesson has been added to the library.',
     });
-    setGeneratedLesson(null);
+    setGeneratedPlan(null);
     form.reset();
   }
   
-  function renderGeneratedChunks() {
-    if (!generatedLesson) return null;
+  function renderGeneratedPlan() {
+    if (!generatedPlan) return null;
+    
+    const totalTime = generatedPlan.sections.reduce((sum, section) => sum + section.estimatedMinutes, 0);
 
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Generated Lesson Flow</CardTitle>
-          <CardDescription>Review the AI-generated chunks. You can regenerate or save the lesson.</CardDescription>
+          <CardTitle className="font-headline">{generatedPlan.title}</CardTitle>
+          <CardDescription>
+            Review the AI-generated lesson plan. Total estimated time: {totalTime} minutes.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {generatedLesson.chunks.map((chunk, index) => (
-            <div key={index} className="p-4 border rounded-lg bg-background/50">
-              <div className="flex items-center justify-between mb-2">
-                 <h4 className="font-semibold capitalize flex items-center gap-2">
-                    {chunk.type === 'mcq' ? <Check className="h-4 w-4 text-blue-500" /> : <BookOpen className="h-4 w-4 text-blue-500" />}
-                    Step {index + 1}: {chunk.type}
-                </h4>
-              </div>
-              <Separator className="mb-2"/>
-
-              <p className="text-muted-foreground mb-2">{chunk.content}</p>
-
-              {chunk.type === 'mcq' && chunk.options && (
-                <div className="space-y-2">
-                  {chunk.options.map((option, optIndex) => (
-                    <div
-                      key={optIndex}
-                      className={`text-sm p-2 rounded-md flex items-center gap-2 ${
-                        option === chunk.answer
-                          ? 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200'
-                          : 'bg-red-100/50 dark:bg-red-900/20'
-                      }`}
-                    >
-                      {option === chunk.answer ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
-                      <span>{option}</span>
+        <CardContent>
+          <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
+            {generatedPlan.sections.map((section, sectionIndex) => (
+              <AccordionItem key={sectionIndex} value={`item-${sectionIndex}`}>
+                <AccordionTrigger>
+                  <div className="flex items-center gap-4">
+                    <h3 className="text-lg font-semibold">{section.title}</h3>
+                    <Badge variant="outline" className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" /> {section.estimatedMinutes} min
+                    </Badge>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="space-y-4 pl-2">
+                  {section.chunks.map((chunk, chunkIndex) => (
+                    <div key={chunkIndex} className="p-4 border rounded-lg bg-background/50">
+                        <h4 className="font-semibold capitalize flex items-center gap-2 mb-2 text-sm text-muted-foreground">
+                            {chunk.type === 'mcq' ? <Check className="h-4 w-4 text-blue-500" /> : <BookOpen className="h-4 w-4 text-blue-500" />}
+                            {chunk.type}
+                        </h4>
+                        <Separator className="mb-2"/>
+                        <p className="text-muted-foreground mb-2">{chunk.content}</p>
+                        {chunk.type === 'mcq' && chunk.options && (
+                            <div className="space-y-2">
+                            {chunk.options.map((option, optIndex) => (
+                                <div key={optIndex} className={`text-sm p-2 rounded-md flex items-center gap-2 ${ option === chunk.answer ? 'bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200' : '' }`}>
+                                {option === chunk.answer && <Check className="h-4 w-4" />}
+                                <span>{option}</span>
+                                </div>
+                            ))}
+                            {chunk.explanation && (
+                                <p className="text-xs italic text-muted-foreground mt-2 p-2 bg-accent/20 rounded">
+                                <strong>Explanation:</strong> {chunk.explanation}
+                                </p>
+                            )}
+                            </div>
+                        )}
                     </div>
                   ))}
-                   {chunk.explanation && (
-                    <p className="text-xs italic text-muted-foreground mt-2 p-2 bg-accent/20 rounded">
-                      <strong>Explanation:</strong> {chunk.explanation}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </CardContent>
         <CardFooter className="gap-2">
           <Button onClick={handleSaveLesson}><Save className="mr-2 h-4 w-4" /> Save Lesson</Button>
@@ -116,7 +128,7 @@ export default function ContentFlowPage() {
             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
             Regenerate
           </Button>
-           <Button variant="secondary" onClick={() => setGeneratedLesson(null)}>
+          <Button variant="secondary" onClick={() => setGeneratedPlan(null)}>
             Start Over
           </Button>
         </CardFooter>
@@ -134,14 +146,14 @@ export default function ContentFlowPage() {
                 </Link>
             </Button>
             <h1 className="text-3xl font-bold font-headline mt-2 flex items-center gap-2"><FileText /> AI Content-to-Lesson Converter</h1>
-            <p className="text-muted-foreground">Paste your own lesson text and let the AI build a structured, interactive lesson from it.</p>
+            <p className="text-muted-foreground">Paste your own lesson text and let the AI build a structured, interactive lesson plan from it.</p>
         </div>
 
-      {!generatedLesson && (
+      {!generatedPlan && (
         <Card>
             <CardHeader>
                 <CardTitle>Paste your Content</CardTitle>
-                <CardDescription>Provide the raw text from your lesson material. The AI will analyze it and break it into chunks with comprehension questions.</CardDescription>
+                <CardDescription>Provide the raw text from your lesson material. The AI will analyze it and create a lesson plan with time estimates.</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -160,7 +172,7 @@ export default function ContentFlowPage() {
                             />
                             </FormControl>
                             <FormDescription>
-                                The AI will create a lesson flow based on this content.
+                                The AI will create a lesson plan based on this content.
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
@@ -169,7 +181,7 @@ export default function ContentFlowPage() {
                     <Button type="submit" disabled={isGenerating}>
                     {isGenerating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     <Wand2 className="mr-2 h-4 w-4" />
-                    {isGenerating ? 'Converting Content...' : 'Convert with AI'}
+                    {isGenerating ? 'Converting Content...' : 'Generate Lesson Plan'}
                     </Button>
                 </form>
                 </Form>
@@ -177,7 +189,7 @@ export default function ContentFlowPage() {
         </Card>
       )}
 
-      {renderGeneratedChunks()}
+      {renderGeneratedPlan()}
     </div>
   );
 }

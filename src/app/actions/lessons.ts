@@ -1,7 +1,8 @@
+
 'use server';
 
 import { generateLessonChunks, LessonChunkGenerationInput } from '@/ai/flows/lesson-chunk-generation';
-import { generateContentFlow, ContentFlowGenerationInput } from '@/ai/flows/content-to-lesson-flow';
+import { generateContentFlow, ContentFlowGenerationInput, ContentFlowGenerationOutput } from '@/ai/flows/content-to-lesson-flow';
 
 /**
  * Server action to generate lesson chunks using the AI flow.
@@ -18,7 +19,7 @@ export async function createLessonWithAI(input: LessonChunkGenerationInput) {
     }
 }
 
-export async function createLessonFromContent(input: ContentFlowGenerationInput) {
+export async function createLessonFromContent(input: ContentFlowGenerationInput): Promise<{ success: boolean; data?: ContentFlowGenerationOutput; error?: string; }> {
      try {
         const result = await generateContentFlow(input);
         return { success: true, data: result };

@@ -50,6 +50,12 @@ export type LessonChunk = {
   sttLanguageCode?: string;
 };
 
+export type LessonSection = {
+  title: string;
+  estimatedMinutes: number;
+  chunks: LessonChunk[];
+}
+
 export type MicroLesson = {
   id: string;
   cefrLevel: "A1" | "A2" | "B1" | "B2" | "C1";
