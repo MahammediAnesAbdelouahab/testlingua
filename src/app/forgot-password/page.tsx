@@ -10,9 +10,9 @@ import { ChevronLeft } from "lucide-react";
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen w-full items-start justify-center bg-background p-4 pt-20">
       <Card className="mx-auto w-full max-w-sm">
-        <CardHeader className="relative text-center">
+        <CardHeader className="relative">
           <Link href="/" className="absolute left-4 top-4">
             <Button variant="ghost" size="icon">
               <ChevronLeft className="h-6 w-6" />

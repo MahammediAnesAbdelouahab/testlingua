@@ -96,7 +96,7 @@ export default function LoginPage() {
 
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen w-full items-start justify-center bg-background p-4 pt-20">
       <Card className="mx-auto w-full max-w-sm">
         <CardContent className="flex flex-col items-center p-6">
           <div className="mb-4">
