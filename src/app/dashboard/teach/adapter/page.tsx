@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,13 +9,13 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Wand2, BookOpen, Check, X, Save } from 'lucide-react';
+import { Loader2, Wand2, BookOpen, Check, X, Save, ArrowLeft } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { createLessonWithAI } from '@/app/actions/lessons';
 import type { LessonChunkGenerationOutput } from '@/lib/types';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { Separator } from './ui/separator';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
 
 const formSchema = z.object({
   topic: z.string().min(3, { message: 'Topic must be at least 3 characters.' }),
@@ -24,7 +25,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function LessonDesigner() {
+export default function LessonAdapterPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedLesson, setGeneratedLesson] = useState<LessonChunkGenerationOutput | null>(null);
   const { toast } = useToast();
@@ -122,59 +123,77 @@ export function LessonDesigner() {
 
   return (
     <div className="space-y-6">
-      {!generatedLesson && (
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 p-4 border rounded-lg">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <FormField
-                control={form.control}
-                name="topic"
-                render={({ field }) => (
-                  <FormItem className="md:col-span-2">
-                    <FormLabel>Lesson Topic</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., 'Introduction to Photosynthesis' or 'Principles of Microeconomics'" {...field} />
-                    </FormControl>
-                     <FormDescription>
-                        Enter a topic from your field of expertise (e.g., science, history, art).
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="level"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Student English Level</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a level" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {['A1', 'A2', 'B1', 'B2', 'C1'].map(lvl => (
-                          <SelectItem key={lvl} value={lvl}>{lvl}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                     <FormDescription>
-                        CEFR level of the students.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <Button type="submit" disabled={isGenerating}>
-              {isGenerating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              <Wand2 className="mr-2 h-4 w-4" />
-              {isGenerating ? 'Adapting Material...' : 'Adapt Material with AI'}
+        <div>
+            <Button variant="ghost" asChild>
+                <Link href="/dashboard/teach">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to Teacher Suite
+                </Link>
             </Button>
-          </form>
-        </Form>
+            <h1 className="text-3xl font-bold font-headline mt-2">AI Lesson Adapter</h1>
+            <p className="text-muted-foreground">Adapt your subject material into English lessons for your students.</p>
+        </div>
+
+      {!generatedLesson && (
+        <Card>
+            <CardHeader>
+                <CardTitle>Create a new Lesson</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="topic"
+                        render={({ field }) => (
+                        <FormItem className="md:col-span-2">
+                            <FormLabel>Lesson Topic</FormLabel>
+                            <FormControl>
+                            <Input placeholder="e.g., 'Introduction to Photosynthesis' or 'Principles of Microeconomics'" {...field} />
+                            </FormControl>
+                            <FormDescription>
+                                Enter a topic from your field of expertise (e.g., science, history, art).
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="level"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Student English Level</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                <SelectValue placeholder="Select a level" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {['A1', 'A2', 'B1', 'B2', 'C1'].map(lvl => (
+                                <SelectItem key={lvl} value={lvl}>{lvl}</SelectItem>
+                                ))}
+                            </SelectContent>
+                            </Select>
+                            <FormDescription>
+                                CEFR level of the students.
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    </div>
+                    <Button type="submit" disabled={isGenerating}>
+                    {isGenerating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    <Wand2 className="mr-2 h-4 w-4" />
+                    {isGenerating ? 'Adapting Material...' : 'Adapt Material with AI'}
+                    </Button>
+                </form>
+                </Form>
+            </CardContent>
+        </Card>
       )}
 
       {renderGeneratedChunks()}

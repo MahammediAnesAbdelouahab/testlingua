@@ -1,18 +1,17 @@
 'use client';
 
 import Link from "next/link";
-import { GraduationCap, LayoutGrid, Lightbulb, Users, BarChart3, Lock } from 'lucide-react';
+import { GraduationCap, LayoutGrid, Lightbulb, Users, BarChart3, Lock, ArrowRight } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/context/user-context";
-import { LessonDesigner } from "@/components/lesson-designer";
 
 function TeacherDashboard() {
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-3xl font-bold font-headline">Teacher Suite</h1>
-        <p className="text-muted-foreground">AI-powered tools to help you adapt your subject matter expertise for English-language instruction.</p>
+        <p className="text-muted-foreground">Tools for subject-matter experts who need to adapt their material for English-language instruction.</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -41,13 +40,17 @@ function TeacherDashboard() {
         </Card>
       </div>
 
-       <Card>
+       <Card className="flex flex-col">
           <CardHeader>
               <CardTitle className="font-headline flex items-center gap-2"><LayoutGrid/> AI Lesson Adapter</CardTitle>
               <CardDescription>Adapt your subject material into English lessons. Generate vocabulary, explanations, and comprehension checks for your students.</CardDescription>
           </CardHeader>
-          <CardContent>
-              <LessonDesigner />
+          <CardContent className="flex-grow flex items-end">
+              <Button asChild>
+                <Link href="/dashboard/teach/adapter">
+                    Open Lesson Adapter <ArrowRight className="ml-2" />
+                </Link>
+              </Button>
           </CardContent>
       </Card>
 
