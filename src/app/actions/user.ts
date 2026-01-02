@@ -20,6 +20,7 @@ export async function upgradeToTeacher(userId: string, code: string) {
       role: 'teacher',
     });
     
+    // Revalidate paths to ensure data is fresh on the client
     revalidatePath('/dashboard/profile', 'page');
     revalidatePath('/dashboard', 'page');
     
