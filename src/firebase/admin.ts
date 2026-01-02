@@ -3,7 +3,7 @@ import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 
-const ADMIN_APP_NAME = 'firebase-admin-app-linguapshere';
+const ADMIN_APP_NAME = 'firebase-admin-app-linguasphere';
 
 // This function initializes and returns the admin app instance.
 // It ensures that the app is only initialized once.
