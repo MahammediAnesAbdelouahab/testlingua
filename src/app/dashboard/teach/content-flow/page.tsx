@@ -17,9 +17,14 @@ import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
   rawContent: z.string().min(50, { message: 'Content must be at least 50 characters long to be analyzed.' }),
+  learningObjective: z.string().min(10, { message: 'Please provide a clear learning objective.' }),
+  audienceLevel: z.enum(['Beginner', 'Intermediate', 'Advanced']),
+  interactivityLevel: z.enum(['Low', 'Medium', 'High']),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -31,7 +36,12 @@ export default function ContentFlowPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { rawContent: '' },
+    defaultValues: {
+      rawContent: '',
+      learningObjective: '',
+      audienceLevel: 'Intermediate',
+      interactivityLevel: 'Medium',
+    },
   });
 
   async function onSubmit(values: FormValues) {
@@ -152,12 +162,68 @@ export default function ContentFlowPage() {
       {!generatedPlan && (
         <Card>
             <CardHeader>
-                <CardTitle>Paste your Content</CardTitle>
-                <CardDescription>Provide the raw text from your lesson material. The AI will analyze it and create a lesson plan with time estimates.</CardDescription>
+                <CardTitle>Generate a Lesson Plan</CardTitle>
+                <CardDescription>Provide your lesson text and guide the AI to create the perfect T-Flow for your class.</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <FormField
+                        control={form.control}
+                        name="learningObjective"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Learning Objective</FormLabel>
+                            <FormControl>
+                            <Input placeholder="e.g., 'Students will be able to identify three causes of the Cold War.'" {...field} />
+                            </FormControl>
+                            <FormDescription>What is the main goal of this lesson?</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                         <FormField
+                            control={form.control}
+                            name="audienceLevel"
+                            render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Student English Level</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                    <SelectTrigger><SelectValue placeholder="Select student level" /></SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    <SelectItem value="Beginner">Beginner (A1-A2)</SelectItem>
+                                    <SelectItem value="Intermediate">Intermediate (B1-B2)</SelectItem>
+                                    <SelectItem value="Advanced">Advanced (C1-C2)</SelectItem>
+                                </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="interactivityLevel"
+                            render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Desired Interactivity</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                    <SelectTrigger><SelectValue placeholder="Select interactivity level" /></SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    <SelectItem value="Low">Low (Mostly lecture)</SelectItem>
+                                    <SelectItem value="Medium">Medium (Balanced lecture & activities)</SelectItem>
+                                    <SelectItem value="High">High (Mostly activities & discussion)</SelectItem>
+                                </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                    </div>
                     <FormField
                         control={form.control}
                         name="rawContent"
