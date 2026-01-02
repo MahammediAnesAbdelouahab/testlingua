@@ -133,8 +133,11 @@ export function LessonDesigner() {
                   <FormItem className="md:col-span-2">
                     <FormLabel>Lesson Topic</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., How to negotiate a salary" {...field} />
+                      <Input placeholder="e.g., 'Introduction to Photosynthesis' or 'Principles of Microeconomics'" {...field} />
                     </FormControl>
+                     <FormDescription>
+                        Enter a topic from your field of expertise (e.g., science, history, art).
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -144,7 +147,7 @@ export function LessonDesigner() {
                 name="level"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>CEFR Level</FormLabel>
+                    <FormLabel>Student English Level</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -157,18 +160,18 @@ export function LessonDesigner() {
                         ))}
                       </SelectContent>
                     </Select>
+                     <FormDescription>
+                        CEFR level of the students.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-             <FormDescription>
-                The AI will create a ~{form.watch('chunkCount') * 1.5} minute lesson with {form.watch('chunkCount')} steps.
-            </FormDescription>
             <Button type="submit" disabled={isGenerating}>
               {isGenerating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               <Wand2 className="mr-2 h-4 w-4" />
-              {isGenerating ? 'Generating Lesson...' : 'Generate with AI'}
+              {isGenerating ? 'Adapting Material...' : 'Adapt Material with AI'}
             </Button>
           </form>
         </Form>

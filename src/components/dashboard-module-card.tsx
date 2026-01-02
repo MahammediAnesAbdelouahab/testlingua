@@ -95,7 +95,7 @@ export function DashboardModuleCard({
         ) : (
             <Button asChild className="w-full">
               <Link href={href}>
-                Continue <ArrowRight className="ml-2 h-4 w-4" />
+                Start <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
         )}

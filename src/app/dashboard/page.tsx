@@ -53,10 +53,10 @@ export default function DashboardPage() {
         <DashboardModuleCard
           icon={GraduationCap}
           title="LinguaTeach"
-          description="Your AI assistant for teaching English in your field."
+          description="Adapt your subject material for English-language instruction."
           progressValue={teachProgress}
           progressTotal={teachTotal}
-          progressLabel="Lessons Created"
+          progressLabel="Lessons Adapted"
           xp={0}
           href="/dashboard/teach"
           gradient="from-orange-100 to-amber-100 dark:from-orange-900/50 dark:to-amber-900/50"
