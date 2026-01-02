@@ -46,7 +46,7 @@ export default function DashboardPage() {
           progressLabel="Lessons"
           xp={userData.xp}
           href="/dashboard/learn"
-          gradient="from-cyan-100 to-blue-100 dark:from-cyan-900/50 dark:to-blue-900/50"
+          gradient="from-green-100 to-cyan-100 dark:from-green-900/50 dark:to-cyan-900/50"
         />
         <DashboardModuleCard
           icon={GraduationCap}
