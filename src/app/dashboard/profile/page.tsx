@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { mockUserStats } from "@/lib/data";
 import { useUser } from "@/context/user-context";
-import { Edit, HelpCircle, BookOpen, Target, Loader2 } from "lucide-react";
+import { Edit, HelpCircle, BookOpen, Target, Loader2, KeyRound } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,8 @@ import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 import { useFirestore } from "@/firebase";
 import { doc, updateDoc } from "firebase/firestore";
+import { Input } from "@/components/ui/input";
+import { upgradeToTeacher } from "@/app/actions/user";
 
 
 function MoodCheck() {
@@ -77,6 +79,78 @@ function MoodCheck() {
     );
 }
 
+function UpgradeToTeacherCard() {
+  const { user, userData } = useUser();
+  const { toast } = useToast();
+  const [code, setCode] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  if (userData?.role === 'teacher') {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2">
+            <KeyRound /> Teacher Account
+          </CardTitle>
+          <CardDescription>
+            You already have teacher access. You can create lessons and manage students from the "Teach" tab.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !code) return;
+    setIsLoading(true);
+
+    const result = await upgradeToTeacher(user.uid, code);
+
+    if (result.success) {
+      toast({
+        title: 'Upgrade Successful!',
+        description: 'You now have teacher access. Welcome to the Teacher Suite!',
+      });
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Upgrade Failed',
+        description: result.error || 'An unknown error occurred.',
+      });
+    }
+    setIsLoading(false);
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-headline flex items-center gap-2">
+          <KeyRound /> Upgrade to Teacher Account
+        </CardTitle>
+        <CardDescription>
+          If you have a teacher access code, enter it here to unlock the Teacher Suite.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="flex items-center gap-2">
+          <Input 
+            placeholder="Enter secret code" 
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            disabled={isLoading}
+          />
+          <Button type="submit" disabled={isLoading || !code.trim()}>
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Upgrade
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+
 export default function ProfilePage() {
   const { user, userData, isUserLoading } = useUser();
   const firestore = useFirestore();
@@ -126,16 +200,22 @@ export default function ProfilePage() {
               </Avatar>
               <h2 className="text-xl font-semibold">{userData.displayName}</h2>
               <p className="text-muted-foreground">{userData.email}</p>
-              {userData.cefrLevel && (
-                <Badge variant="secondary" className="mt-2">CEFR Level: {userData.cefrLevel}</Badge>
-              )}
+               <div className="flex gap-2 items-center mt-2">
+                {userData.role === 'teacher' && <Badge variant="destructive">Teacher</Badge>}
+                {userData.cefrLevel && (
+                    <Badge variant="secondary">CEFR Level: {userData.cefrLevel}</Badge>
+                )}
+               </div>
               <p className="text-sm text-muted-foreground mt-2">Joined on {userData.createdAt instanceof Date ? userData.createdAt.toLocaleDateString() : 'N/A'}</p>
               <Button variant="outline" size="sm" className="mt-4">
                 <Edit className="mr-2 h-4 w-4" /> Edit Profile
               </Button>
             </CardContent>
           </Card>
-           <Card>
+          <UpgradeToTeacherCard />
+        </div>
+        <div className="md:col-span-2 space-y-6">
+            <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Placement Test</CardTitle>
                     <CardDescription>
@@ -171,26 +251,6 @@ export default function ProfilePage() {
                     </div>
                 </CardContent>
             </Card>
-        </div>
-        <div className="md:col-span-2 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-headline">Lesson Progress</CardTitle>
-              <CardDescription>A summary of your completed lessons and scores.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="text-center text-muted-foreground py-8 rounded-lg bg-secondary/50">
-                    <BookOpen className="mx-auto h-12 w-12" />
-                    <h3 className="mt-4 text-lg font-semibold">No Lessons Completed Yet</h3>
-                    <p className="mt-1 text-sm">Your progress will appear here once you complete a lesson.</p>
-                    <Button asChild size="sm" className="mt-4">
-                        <Link href="/dashboard/learn">Start a Lesson</Link>
-                    </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
            <MoodCheck />
         </div>
       </div>
