@@ -4,23 +4,21 @@ import { getAuth } from 'firebase-admin/auth';
 
 let app: App;
 
-// This is a placeholder for a secure way to get credentials, like secret manager
-const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
-  ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
-  : undefined;
-
 function getAdminApp() {
-    const existingApps = getApps();
-    if (existingApps.length > 0) {
-        return existingApps[0];
+    if (getApps().length > 0) {
+        return getApps()[0];
     }
+
+    const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+
     if (!serviceAccount) {
         throw new Error("FIREBASE_SERVICE_ACCOUNT environment variable not set. This is required for server-side actions.");
     }
-
+    
     app = initializeApp({
-        credential: cert(serviceAccount)
+        credential: cert(JSON.parse(serviceAccount))
     });
+
     return app;
 }
 

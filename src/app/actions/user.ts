@@ -1,7 +1,8 @@
 
 'use server';
 
-import { doc, updateDoc } from 'firebase/firestore';
+import 'dotenv/config'; // Ensure server-side environment variables are loaded
+import { getFirestore } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
 import { getFirebaseAdmin } from '@/firebase/admin';
 
@@ -13,19 +14,23 @@ export async function upgradeToTeacher(userId: string, code: string) {
   }
 
   try {
-    const { firestore } = getFirebaseAdmin();
-    const userDocRef = doc(firestore, 'users', userId);
-    await updateDoc(userDocRef, {
+    // getFirebaseAdmin will now correctly initialize with credentials
+    const { firestore: adminFirestore } = getFirebaseAdmin();
+    
+    // Use the admin firestore instance to update the user document
+    const userDocRef = adminFirestore.collection('users').doc(userId);
+    await userDocRef.update({
       role: 'teacher',
     });
     
-    // Revalidate the user's data on the client
-    revalidatePath('/dashboard/profile', 'page');
-    revalidatePath('/dashboard', 'page');
+    // Revalidate paths to clear server-side caches
+    revalidatePath('/dashboard/profile');
+    revalidatePath('/dashboard');
     
     return { success: true };
   } catch (error: any) {
     console.error('Error upgrading to teacher:', error);
-    return { success: false, error: 'An unexpected error occurred.' };
+    // Provide a more specific error in logs if available, but generic to user.
+    return { success: false, error: 'An unexpected error occurred. Please check server logs.' };
   }
 }
