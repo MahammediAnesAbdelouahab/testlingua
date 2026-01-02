@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -172,8 +173,7 @@ export default function LessonPage() {
   const pathLessons = getCachedPath();
 
   const pathLessonIndex = pathLessons.findIndex(l => l.id === lessonId);
-  const dayOffset = lesson?.dayOffset ?? 0;
-
+  
   const [currentChunkIndex, setCurrentChunkIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
@@ -193,7 +193,7 @@ export default function LessonPage() {
     setPronunciationChunkCompleted(false);
   }, [lessonId]);
 
-  if (!lesson || pathLessonIndex === -1) {
+  if (!lesson) {
     return (
         <div className="flex flex-col items-center justify-center h-full text-center p-4">
             <Card className="w-full max-w-md">
@@ -257,14 +257,12 @@ export default function LessonPage() {
 
 
   if (lessonCompleted) {
-     const isQuizTime = isLastLessonInPath;
-
      return (
         <div className="flex flex-col items-center justify-center h-full text-center p-4">
             <Card className="w-full max-w-md">
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">Lesson Complete!</CardTitle>
-                    <CardDescription>{isQuizTime ? "You've finished today's lessons." : "You finished this lesson."}</CardDescription>
+                    <CardDescription>You finished this lesson.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
@@ -277,13 +275,9 @@ export default function LessonPage() {
                                 Next Lesson <ArrowRight className="ml-2 h-4 w-4" />
                             </Link>
                         </Button>
-                    ) : isQuizTime ? (
-                        <Button className="w-full" disabled>
-                           Start Daily Quiz (Coming Soon)
-                        </Button>
                     ) : (
                         <Button className="w-full" asChild>
-                           <Link href="/dashboard/learn">Back to Learn</Link>
+                           <Link href="/dashboard/learn">Back to Lesson Library</Link>
                         </Button>
                     )}
                 </CardFooter>
@@ -296,20 +290,10 @@ export default function LessonPage() {
     <div className="flex flex-col items-center p-4">
       <div className="w-full max-w-2xl">
         <div className="mb-4 space-y-3">
-           {pathLessons.length > 0 && (
-            <div className="space-y-1">
-                <div className="flex justify-between text-sm font-medium text-muted-foreground">
-                    <span>Daily Path Progress (Day {dayOffset + 1})</span>
-                    <span>Lesson {pathLessonIndex + 1} of {pathLessons.length}</span>
-                </div>
-                <Progress value={((pathLessonIndex + 1) / pathLessons.length) * 100} />
-            </div>
-           )}
-
             <div>
                 <Link href="/dashboard/learn" className="text-sm text-muted-foreground hover:text-primary flex items-center">
                     <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Daily Path
+                    Back to Lesson Library
                 </Link>
                 <h1 className="text-3xl font-bold font-headline mt-2">{lesson.title}</h1>
                 <p className="text-muted-foreground capitalize">{lesson.type} Lesson</p>
