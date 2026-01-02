@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { GraduationCap, LayoutGrid, Lightbulb, Users, BarChart3, Lock, ArrowRight } from 'lucide-react';
+import { GraduationCap, LayoutGrid, Lightbulb, Users, BarChart3, Lock, ArrowRight, FileText } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/context/user-context";
@@ -40,21 +40,33 @@ function TeacherDashboard() {
         </Card>
       </div>
 
-       <Card className="flex flex-col">
-          <CardHeader>
-              <CardTitle className="font-headline flex items-center gap-2"><LayoutGrid/> AI Lesson Adapter</CardTitle>
-              <CardDescription>Adapt your subject material (e.g., science, math, history) into clear and effective English lessons for your students.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex-grow flex items-end">
-              <Button asChild>
-                <Link href="/dashboard/teach/adapter">
-                    Open Lesson Adapter <ArrowRight className="ml-2" />
-                </Link>
-              </Button>
-          </CardContent>
-      </Card>
-
        <div className="grid gap-6 md:grid-cols-2">
+            <Card className="flex flex-col">
+              <CardHeader>
+                  <CardTitle className="font-headline flex items-center gap-2"><LayoutGrid/> AI Lesson Adapter</CardTitle>
+                  <CardDescription>Adapt a subject topic into a simple English lesson for your students.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-grow flex items-end">
+                  <Button asChild>
+                    <Link href="/dashboard/teach/adapter">
+                        Open Lesson Adapter <ArrowRight className="ml-2" />
+                    </Link>
+                  </Button>
+              </CardContent>
+          </Card>
+           <Card className="flex flex-col">
+              <CardHeader>
+                  <CardTitle className="font-headline flex items-center gap-2"><FileText/> AI Content-to-Lesson</CardTitle>
+                  <CardDescription>Paste your own content and have the AI convert it into a structured lesson flow.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex-grow flex items-end">
+                  <Button asChild>
+                    <Link href="/dashboard/teach/content-flow">
+                        Open Content Converter <ArrowRight className="ml-2" />
+                    </Link>
+                  </Button>
+              </CardContent>
+          </Card>
             <Card className="flex flex-col">
                 <CardHeader>
                     <CardTitle className="font-headline flex items-center gap-2"><Lightbulb/> AI ESP Assistant</CardTitle>
@@ -75,15 +87,6 @@ function TeacherDashboard() {
                 </CardHeader>
                 <CardContent className="flex-grow flex items-end">
                     <Button disabled>Start a Session</Button>
-                </CardContent>
-            </Card>
-            <Card className="flex flex-col">
-                <CardHeader>
-                    <CardTitle className="font-headline flex items-center gap-2"><BarChart3/> Student Performance</CardTitle>
-                    <CardDescription>Track student engagement and progress during your live sessions.</CardDescription>
-                </CardHeader>
-                <CardContent className="flex-grow flex items-end">
-                     <Button disabled variant="secondary">View Analytics</Button>
                 </CardContent>
             </Card>
        </div>

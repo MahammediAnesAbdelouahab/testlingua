@@ -1,6 +1,7 @@
 'use server';
 
 import { generateLessonChunks, LessonChunkGenerationInput } from '@/ai/flows/lesson-chunk-generation';
+import { generateContentFlow, ContentFlowGenerationInput } from '@/ai/flows/content-to-lesson-flow';
 
 /**
  * Server action to generate lesson chunks using the AI flow.
@@ -13,6 +14,16 @@ export async function createLessonWithAI(input: LessonChunkGenerationInput) {
         return { success: true, data: result };
     } catch (error: any) {
         console.error('Error in createLessonWithAI server action:', error);
+        return { success: false, error: error.message || 'An unknown error occurred.' };
+    }
+}
+
+export async function createLessonFromContent(input: ContentFlowGenerationInput) {
+     try {
+        const result = await generateContentFlow(input);
+        return { success: true, data: result };
+    } catch (error: any) {
+        console.error('Error in createLessonFromContent server action:', error);
         return { success: false, error: error.message || 'An unknown error occurred.' };
     }
 }
