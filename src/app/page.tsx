@@ -99,13 +99,14 @@ export default function LoginPage() {
     <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader className="text-center">
-          <div className="mb-4 flex justify-center">
+          <div className="flex justify-center pt-8">
             <Image src="/logo.png" alt="LinguaSphere Logo" width={300} height={300} />
           </div>
-          
-          <CardDescription>Enter your email below to login to your account</CardDescription>
         </CardHeader>
         <CardContent>
+          <CardDescription className="text-center text-base pb-4">
+            Enter your email below to login to your account
+          </CardDescription>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleLogin)} className="grid gap-4">
               <FormField

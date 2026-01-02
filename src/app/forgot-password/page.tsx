@@ -18,17 +18,14 @@ export default function ForgotPasswordPage() {
               <ChevronLeft className="h-6 w-6" />
             </Button>
           </Link>
-          <div className="pt-12">
-            <div className="mb-4 flex justify-center">
-              <Image src="/logo.png" alt="LinguaSphere Logo" width={300} height={300} />
-            </div>
-            
-            <CardDescription className="pt-2">
-              Enter your email and we&apos;ll send you a link to reset your password.
-            </CardDescription>
+          <div className="flex justify-center pt-8">
+            <Image src="/logo.png" alt="LinguaSphere Logo" width={300} height={300} />
           </div>
         </CardHeader>
         <CardContent>
+           <CardDescription className="text-center text-base pb-4">
+              Enter your email and we'll send you a link to reset your password.
+            </CardDescription>
           <div className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
