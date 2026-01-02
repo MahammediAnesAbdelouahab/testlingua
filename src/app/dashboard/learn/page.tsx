@@ -44,7 +44,7 @@ export default function LearnPage() {
             return (
                 <Card>
                     <CardContent className="py-6 text-center text-muted-foreground">
-                        No lessons are available for your level ({userData.cefrLevel}) yet. Come back later!
+                        No lessons are available for your level ({userData.cefrLevel || 'N/A'}) yet. Please take the placement test.
                     </CardContent>
                 </Card>
             );
@@ -96,7 +96,7 @@ export default function LearnPage() {
             <Button variant="outline" size="sm" asChild>
                 <Link href="/dashboard/learn/placement-test">
                     <Target className="mr-2 h-4 w-4" />
-                    Retake Test
+                    {userData.cefrLevel ? 'Retake Test' : 'Take Test'}
                 </Link>
             </Button>
         </div>
