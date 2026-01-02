@@ -10,11 +10,12 @@ const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
   : undefined;
 
 function getAdminApp() {
-    if (getApps().length > 0) {
-        return getApps()[0];
+    const existingApps = getApps();
+    if (existingApps.length > 0) {
+        return existingApps[0];
     }
     if (!serviceAccount) {
-        throw new Error("FIREBASE_SERVICE_ACCOUNT environment variable not set. Cannot initialize Firebase Admin SDK.");
+        throw new Error("FIREBASE_SERVICE_ACCOUNT environment variable not set. This is required for server-side actions.");
     }
 
     app = initializeApp({
