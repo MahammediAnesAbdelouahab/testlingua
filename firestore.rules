@@ -98,7 +98,7 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if newDocumentIsOwned() && isOwner(userId);
+      allow create: if isOwner(userId);
       allow update: if isExistingOwner(userId) && userIdIsImmutable();
       allow delete: if false;
     }
@@ -184,5 +184,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
