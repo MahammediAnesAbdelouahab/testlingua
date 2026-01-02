@@ -100,9 +100,9 @@ export default function LoginPage() {
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="mb-4 flex justify-center">
-            <Image src="/logo.png" alt="LinguaSphere Logo" width={200} height={200} />
+            <Image src="/logo.png" alt="LinguaSphere Logo" width={300} height={300} />
           </div>
-          <CardTitle className="text-4xl font-bold font-headline text-primary tracking-tight">LinguaSphere</CardTitle>
+          
           <CardDescription>Enter your email below to login to your account</CardDescription>
         </CardHeader>
         <CardContent>

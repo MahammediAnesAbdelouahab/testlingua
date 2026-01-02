@@ -20,9 +20,9 @@ export default function ForgotPasswordPage() {
           </Link>
           <div className="pt-12">
             <div className="mb-4 flex justify-center">
-              <Image src="/logo.png" alt="LinguaSphere Logo" width={200} height={200} />
+              <Image src="/logo.png" alt="LinguaSphere Logo" width={300} height={300} />
             </div>
-            <CardTitle className="text-4xl font-bold font-headline text-primary tracking-tight">LinguaSphere</CardTitle>
+            
             <CardDescription className="pt-2">
               Enter your email and we&apos;ll send you a link to reset your password.
             </CardDescription>
