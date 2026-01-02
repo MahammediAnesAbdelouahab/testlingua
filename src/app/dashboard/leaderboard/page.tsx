@@ -3,11 +3,13 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { mockLeaderboard, mockUser } from "@/lib/data";
+import { mockLeaderboard } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Crown, Trophy } from "lucide-react";
+import { useUser } from "@/context/user-context";
 
 export default function LeaderboardPage() {
+    const { user: currentUser } = useUser();
     
     const getMedal = (rank: number) => {
         if (rank === 1) return <Crown className="h-5 w-5 text-yellow-500" />;
@@ -38,7 +40,7 @@ export default function LeaderboardPage() {
                         </TableHeader>
                         <TableBody>
                             {mockLeaderboard.map((user, index) => (
-                                <TableRow key={user.displayName} className={cn(user.uid === mockUser.uid && 'bg-primary/10')}>
+                                <TableRow key={user.displayName} className={cn(currentUser && user.uid === currentUser.uid && 'bg-primary/10')}>
                                     <TableCell className="font-medium">
                                         <div className="flex items-center justify-center h-8 w-8">
                                           {getMedal(index + 1)}
