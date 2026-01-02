@@ -47,6 +47,8 @@ export default function DashboardPage() {
           xp={userData.xp}
           href="/dashboard/learn"
           gradient="from-green-100 to-cyan-100 dark:from-green-900/50 dark:to-cyan-900/50"
+          textColor="text-green-800 dark:text-green-200"
+          progressColor="bg-green-500"
         />
         <DashboardModuleCard
           icon={GraduationCap}
@@ -58,6 +60,8 @@ export default function DashboardPage() {
           xp={0}
           href="/dashboard/teach"
           gradient="from-orange-100 to-amber-100 dark:from-orange-900/50 dark:to-amber-900/50"
+          textColor="text-orange-800 dark:text-orange-200"
+          progressColor="bg-orange-500"
           disabled={userData.role !== 'teacher'}
         />
         <DashboardModuleCard
@@ -70,6 +74,8 @@ export default function DashboardPage() {
           xp={cultureProgress * 3}
           href="/dashboard/culture"
           gradient="from-purple-100 to-violet-100 dark:from-purple-900/50 dark:to-violet-900/50"
+          textColor="text-purple-800 dark:text-purple-200"
+          progressColor="bg-purple-500"
         />
         <DashboardModuleCard
           icon={Briefcase}
@@ -81,6 +87,8 @@ export default function DashboardPage() {
           xp={5}
           href="/dashboard/career"
           gradient="from-blue-100 to-sky-100 dark:from-blue-900/50 dark:to-sky-900/50"
+          textColor="text-blue-800 dark:text-blue-200"
+          progressColor="bg-blue-500"
         />
       </div>
     </>

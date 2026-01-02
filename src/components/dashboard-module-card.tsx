@@ -19,6 +19,8 @@ interface DashboardModuleCardProps {
   xp: number;
   href: string;
   gradient: string;
+  textColor?: string;
+  progressColor?: string;
   disabled?: boolean;
 }
 
@@ -32,13 +34,16 @@ export function DashboardModuleCard({
   xp,
   href,
   gradient,
+  textColor = 'text-primary',
+  progressColor,
   disabled = false,
 }: DashboardModuleCardProps) {
   const progressPercentage = progressTotal > 0 ? (progressValue / progressTotal) * 100 : 0;
 
-  const disabledClasses = "bg-gradient-to-br from-orange-100/50 to-amber-200/50 dark:from-orange-900/20 dark:to-amber-900/20 text-orange-900/60 dark:text-orange-200/50";
+  const disabledClasses = "bg-gradient-to-br from-orange-100/50 to-amber-200/50 dark:from-orange-900/20 dark:to-amber-900/20";
   const disabledIconBg = "bg-background/40";
   const disabledTextColor = "text-orange-900/60 dark:text-orange-200/50";
+
 
   return (
     <Card className={cn(
@@ -54,9 +59,9 @@ export function DashboardModuleCard({
               "p-3 bg-background/80 rounded-lg",
               disabled && disabledIconBg
             )}>
-                <Icon className={cn("h-6 w-6 text-primary", disabled && "text-orange-500/50")} />
+                <Icon className={cn("h-6 w-6", disabled ? "text-orange-500/50" : textColor)} />
             </div>
-             <p className={cn("text-sm font-bold text-primary", disabled && "text-transparent")}>
+             <p className={cn("text-sm font-bold", disabled ? "text-transparent" : textColor)}>
                 +{xp} XP
             </p>
         </div>
@@ -65,16 +70,20 @@ export function DashboardModuleCard({
           "flex-grow p-4 space-y-2",
           disabled && `bg-orange-50/20 dark:bg-orange-950/10 ${disabledTextColor}`
           )}>
-        <CardTitle className="font-headline text-xl">{title}</CardTitle>
-        <CardDescription className={cn("text-sm min-h-[40px]", disabled ? "text-current opacity-80" : "")}>{description}</CardDescription>
+        <CardTitle className={cn("font-headline text-xl", disabled ? "" : textColor)}>{title}</CardTitle>
+        <CardDescription className={cn("text-sm min-h-[40px]", disabled ? "text-current opacity-80" : "text-muted-foreground")}>{description}</CardDescription>
         <div className="pt-2">
-            <div className="flex justify-between items-center text-xs font-medium mb-1">
+            <div className={cn(
+                "flex justify-between items-center text-xs font-medium mb-1",
+                disabled ? "" : "text-muted-foreground"
+            )}>
                 <span>{progressValue} / {progressTotal} {progressLabel}</span>
                 <span>{Math.round(progressPercentage)}%</span>
             </div>
           <Progress 
             value={progressPercentage} 
             className={cn("h-2", disabled && "[&>div]:bg-orange-400/50")}
+            indicatorClassName={progressColor}
           />
         </div>
       </CardContent>
