@@ -68,7 +68,7 @@ export function DashboardModuleCard({
           "flex-grow p-4 space-y-2",
           disabled && `bg-orange-50/20 dark:bg-orange-950/10 text-orange-900/60 dark:text-orange-200/50`
           )}>
-        <CardTitle className={cn("font-headline text-xl", textColor)}>{title}</CardTitle>
+        <CardTitle className={cn("font-headline text-xl", textColor, title === 'LinguaTeach' && 'flex items-center gap-2')}>{title} {title === 'LinguaTeach' && <span className="text-xs font-medium text-current opacity-80">(For Subject Experts)</span>}</CardTitle>
         <CardDescription className={cn("text-sm min-h-[40px]", disabled ? "text-current opacity-80" : "text-muted-foreground")}>{description}</CardDescription>
         <div className="pt-2">
             <div className={cn(

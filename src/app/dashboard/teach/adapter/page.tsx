@@ -127,17 +127,18 @@ export default function LessonAdapterPage() {
             <Button variant="ghost" asChild>
                 <Link href="/dashboard/teach">
                     <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Teacher Suite
+                    Back to LinguaTeach Suite
                 </Link>
             </Button>
             <h1 className="text-3xl font-bold font-headline mt-2">AI Lesson Adapter</h1>
-            <p className="text-muted-foreground">Adapt your subject material into English lessons for your students.</p>
+            <p className="text-muted-foreground">A tool for subject-matter experts to adapt their material into English lessons.</p>
         </div>
 
       {!generatedLesson && (
         <Card>
             <CardHeader>
-                <CardTitle>Create a new Lesson</CardTitle>
+                <CardTitle>Create a new English-based Lesson</CardTitle>
+                <CardDescription>This tool will help you break down a topic from your field into simple, level-appropriate English chunks for your students.</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -148,7 +149,7 @@ export default function LessonAdapterPage() {
                         name="topic"
                         render={({ field }) => (
                         <FormItem className="md:col-span-2">
-                            <FormLabel>Lesson Topic</FormLabel>
+                            <FormLabel>Your Subject Topic</FormLabel>
                             <FormControl>
                             <Input placeholder="e.g., 'Introduction to Photosynthesis' or 'Principles of Microeconomics'" {...field} />
                             </FormControl>

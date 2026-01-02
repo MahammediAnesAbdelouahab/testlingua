@@ -10,8 +10,8 @@ function TeacherDashboard() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-3xl font-bold font-headline">Teacher Suite</h1>
-        <p className="text-muted-foreground">Tools for subject-matter experts who need to adapt their material for English-language instruction.</p>
+        <h1 className="text-3xl font-bold font-headline">LinguaTeach Suite</h1>
+        <p className="text-muted-foreground">Specialized tools for educators teaching their subject matter in English.</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -43,7 +43,7 @@ function TeacherDashboard() {
        <Card className="flex flex-col">
           <CardHeader>
               <CardTitle className="font-headline flex items-center gap-2"><LayoutGrid/> AI Lesson Adapter</CardTitle>
-              <CardDescription>Adapt your subject material into English lessons. Generate vocabulary, explanations, and comprehension checks for your students.</CardDescription>
+              <CardDescription>Adapt your subject material (e.g., science, math, history) into clear and effective English lessons for your students.</CardDescription>
           </CardHeader>
           <CardContent className="flex-grow flex items-end">
               <Button asChild>
