@@ -1,15 +1,25 @@
 
-import { initializeApp, getApps, App, cert, getApp as getAdminApp } from 'firebase-admin/app';
+import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 
-const ADMIN_APP_NAME = 'firebase-admin-app';
+const ADMIN_APP_NAME = 'firebase-admin-app-linguapshere';
 
-function createAdminApp(): App {
+// This function initializes and returns the admin app instance.
+// It ensures that the app is only initialized once.
+function getInitializedAdminApp(): App {
+    // Find the existing admin app if it has already been initialized
+    const existingApp = getApps().find(app => app.name === ADMIN_APP_NAME);
+    if (existingApp) {
+        return existingApp;
+    }
+
+    // If no admin app exists, create a new one.
     const serviceAccountEnv = process.env.FIREBASE_SERVICE_ACCOUNT;
     if (!serviceAccountEnv) {
         throw new Error("FIREBASE_SERVICE_ACCOUNT environment variable not set. This is required for server-side actions.");
     }
+    
     try {
         const serviceAccount = JSON.parse(serviceAccountEnv);
         return initializeApp({
@@ -20,14 +30,7 @@ function createAdminApp(): App {
     }
 }
 
-function getInitializedAdminApp(): App {
-    const adminApp = getApps().find(app => app.name === ADMIN_APP_NAME);
-    if (adminApp) {
-        return adminApp;
-    }
-    return createAdminApp();
-}
-
+// Export a function that returns the admin services.
 export function getFirebaseAdmin() {
     const app = getInitializedAdminApp();
     return {

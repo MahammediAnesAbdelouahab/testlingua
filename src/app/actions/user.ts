@@ -23,6 +23,7 @@ export async function upgradeToTeacher(userId: string, code: string) {
     // Revalidate paths to ensure data is fresh on the client
     revalidatePath('/dashboard/profile', 'page');
     revalidatePath('/dashboard', 'page');
+    revalidatePath('/', 'page');
     
     return { success: true };
   } catch (error: any) {
