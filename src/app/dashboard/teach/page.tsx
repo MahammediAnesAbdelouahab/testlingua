@@ -11,7 +11,7 @@ function TeacherDashboard() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-3xl font-bold font-headline">LinguaTeach Suite</h1>
-        <p className="text-muted-foreground">Specialized tools for educators teaching their subject matter in English.</p>
+        <p className="text-muted-foreground">Specialized tools for subject-matter experts teaching in English.</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -57,11 +57,15 @@ function TeacherDashboard() {
        <div className="grid gap-6 md:grid-cols-2">
             <Card className="flex flex-col">
                 <CardHeader>
-                    <CardTitle className="font-headline flex items-center gap-2"><Lightbulb/> ESP Assistant</CardTitle>
-                    <CardDescription>Use templates for Business, Medical, and other English for Specific Purposes (ESP) content.</CardDescription>
+                    <CardTitle className="font-headline flex items-center gap-2"><Lightbulb/> AI ESP Assistant</CardTitle>
+                    <CardDescription>Generate content for Business, Medical, or other English for Specific Purposes (ESP) scenarios.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-grow flex items-end">
-                     <Button disabled variant="secondary">View Templates</Button>
+                     <Button asChild>
+                        <Link href="/dashboard/teach/esp-assistant">
+                            Open ESP Assistant <ArrowRight className="ml-2" />
+                        </Link>
+                    </Button>
                 </CardContent>
             </Card>
             <Card className="flex flex-col">

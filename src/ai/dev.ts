@@ -8,3 +8,4 @@ import '@/ai/flows/cv-headline-suggestion.ts';
 import '@/ai/flows/pronunciation-analysis.ts';
 import '@/ai/flows/interview-question-generation.ts';
 import '@/ai/flows/interview-feedback.ts';
+import '@/ai/flows/esp-content-generation.ts';

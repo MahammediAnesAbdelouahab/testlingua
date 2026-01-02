@@ -183,10 +183,12 @@ import type {
   AnalyzeSpeechAndProvideFeedbackInput as SpeechFeedbackInput,
 } from '@/ai/flows/pronunciation-analysis';
 import type { LessonChunkGenerationOutput as AILessonOutput } from '@/ai/flows/lesson-chunk-generation';
-
+import type { EspContentGenerationOutput as AIEspOutput, EspContentGenerationInput as AIEspInput } from '@/ai/flows/esp-content-generation';
 
 export type {
   SpeechFeedback as AnalyzeSpeechAndProvideFeedbackOutput,
   SpeechFeedbackInput as AnalyzeSpeechAndProvideFeedbackInput,
   AILessonOutput as LessonChunkGenerationOutput,
+  AIEspOutput as EspContentGenerationOutput,
+  AIEspInput as EspContentGenerationInput,
 };
