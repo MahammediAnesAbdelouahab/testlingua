@@ -75,20 +75,21 @@ export default function SignupPage() {
         currentDayOffset: 0,
       };
 
-      setDoc(userDocRef, newUser).catch((error) => {
-        console.error("Error creating user document:", error);
-        const permissionError = new FirestorePermissionError({
-          path: userDocRef.path,
-          operation: 'create',
-          requestResourceData: newUser,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-      });
+      // Ensure the user document is created before redirecting to prevent a race condition.
+      await setDoc(userDocRef, newUser);
 
       toast({ title: "Account Created", description: "Welcome to LinguaSphere!" });
       router.push('/dashboard');
 
     } catch (error: any) {
+       if (error.code && error.code.startsWith('firestore/')) {
+        const permissionError = new FirestorePermissionError({
+          path: `users/${auth.currentUser?.uid || 'unknown'}`,
+          operation: 'create',
+          requestResourceData: { displayName: data.displayName, email: data.email },
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      }
       toast({
         variant: "destructive",
         title: "Signup Failed",
