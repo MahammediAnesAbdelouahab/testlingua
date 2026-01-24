@@ -102,14 +102,25 @@ export default function CapsuleDetailPage() {
             Back to Cultural Capsules
         </Link>
       <Card>
-        <div className="relative h-64 w-full">
-            <Image
-            src={capsule.mediaUrl}
-            alt={capsule.title}
-            fill
-            className="object-cover rounded-t-lg"
-            data-ai-hint={capsule.imageHint}
-            />
+        <div className="relative w-full aspect-video bg-slate-200 dark:bg-slate-800 rounded-t-lg overflow-hidden">
+            {capsule.mediaType === 'video' && capsule.videoId ? (
+              <iframe
+                className="absolute top-0 left-0 w-full h-full"
+                src={`https://www.youtube.com/embed/${capsule.videoId}`}
+                title={capsule.title}
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              ></iframe>
+            ) : (
+              <Image
+                src={capsule.imageUrl}
+                alt={capsule.title}
+                fill
+                className="object-cover"
+                data-ai-hint={capsule.imageHint}
+              />
+            )}
         </div>
         <CardHeader>
           <div className="flex justify-between items-start">

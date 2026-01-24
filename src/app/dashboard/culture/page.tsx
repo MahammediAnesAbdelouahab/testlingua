@@ -41,16 +41,7 @@ export default function CulturePage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card className="flex flex-col justify-between">
-              <CardHeader>
-                <CardTitle className="font-headline">Explore Capsules</CardTitle>
-                <CardDescription>Browse our library of cultural insights and practical norms.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                  <Button disabled>Currently Exploring</Button>
-              </CardContent>
-          </Card>
-          <Card className="flex flex-col justify-between">
+          <Card className="flex flex-col justify-between md:col-span-2">
               <CardHeader>
                 <CardTitle className="font-headline flex items-center gap-2"><Headset/> XR Culture Mode</CardTitle>
                 <CardDescription>Step into immersive virtual reality cultural scenarios. Coming soon!</CardDescription>
@@ -95,7 +86,7 @@ export default function CulturePage() {
               <Card className="overflow-hidden h-full hover:border-primary transition-colors">
                 <div className="relative h-48 w-full">
                   <Image
-                    src={capsule.mediaUrl}
+                    src={capsule.imageUrl}
                     alt={capsule.title}
                     fill
                     className="object-cover"

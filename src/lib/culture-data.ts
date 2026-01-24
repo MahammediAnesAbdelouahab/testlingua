@@ -17,7 +17,8 @@ export const mockCulturalCapsules: CulturalCapsule[] = [
         <p>This contrasts with cultures where a more loosely organized crowd might form. In a business context, this respect for order translates to patiently waiting your turn to speak in meetings.</p>
     `,
     tags: ['etiquette', 'social norms', 'daily life'],
-    mediaUrl: 'https://picsum.photos/seed/culture-queue/600/400',
+    mediaType: 'image',
+    imageUrl: 'https://picsum.photos/seed/culture-queue/600/400',
     imageHint: 'people queuing'
   },
   {
@@ -36,7 +37,8 @@ export const mockCulturalCapsules: CulturalCapsule[] = [
         <p>The key is to keep it light and brief. It's not an invitation for a deep, personal conversation. The standard response to "How are you?" is often a simple "Good, thanks! How about you?" without going into detail.</p>
     `,
     tags: ['communication', 'social norms', 'friendliness'],
-    mediaUrl: 'https://picsum.photos/seed/culture-talk/600/400',
+    mediaType: 'image',
+    imageUrl: 'https://picsum.photos/seed/culture-talk/600/400',
     imageHint: 'people talking'
   },
   {
@@ -54,27 +56,29 @@ export const mockCulturalCapsules: CulturalCapsule[] = [
         </ul>
     `,
     tags: ['punctuality', 'etiquette', 'workplace'],
-    mediaUrl: 'https://picsum.photos/seed/culture-clock/600/400',
+    mediaType: 'image',
+    imageUrl: 'https://picsum.photos/seed/culture-clock/600/400',
     imageHint: 'clock tower'
   },
   {
     id: 'aus-greetings',
-    title: 'Casual Greetings in Australia',
+    title: 'Video: Understanding Aussie Slang',
     region: 'Australia',
-    shortText: 'Discover the informal and friendly nature of Australian greetings.',
+    shortText: 'Discover the informal and friendly nature of Australian greetings and slang with this fun video guide.',
     longText: `
-        <p>Australian culture is generally relaxed and informal, and this is reflected in their greetings. While a handshake is common in business, friendly, casual greetings are the norm in most situations.</p>
-        <p><strong>Common Greetings:</strong></p>
+        <p>Australian culture is generally relaxed and informal, and this is reflected in their language. While a handshake is common in business, friendly, casual greetings are the norm. This video dives into common slang you might hear.</p>
+        <p><strong>Common Greetings to Know:</strong></p>
         <ul>
             <li><strong>"G'day, mate":</strong> A classic, friendly greeting, though used more often by men. "Mate" is a common term for a friend or even a stranger.</li>
-            <li><strong>"How are you going?":</strong> This is a very common way to say "How are you?" The expected answer is usually "Good, thanks" or "Not bad."</li>
-            <li><strong>First Names:</strong> It is standard to use first names very quickly, even with superiors at work.</li>
+            <li><strong>"How're you going?":</strong> This is a very common way to say "How are you?" The expected answer is usually "Good, thanks" or "Not bad."</li>
         </ul>
         <p>This informality creates a friendly and egalitarian atmosphere, but remember to be more formal in very traditional business settings until you are invited to be more casual.</p>
     `,
-    tags: ['greetings', 'social norms', 'language'],
-    mediaUrl: 'https://picsum.photos/seed/culture-aussie/600/400',
-    imageHint: 'australian coast'
+    tags: ['greetings', 'slang', 'language', 'video'],
+    mediaType: 'video',
+    imageUrl: 'https://img.youtube.com/vi/ysdI2hD2v6c/hqdefault.jpg',
+    videoId: 'ysdI2hD2v6c',
+    imageHint: 'australian landscape'
   },
   {
     id: 'global-email-etiquette',
@@ -92,18 +96,21 @@ export const mockCulturalCapsules: CulturalCapsule[] = [
         </ul>
     `,
     tags: ['business', 'communication', 'email', 'etiquette'],
-    mediaUrl: 'https://picsum.photos/seed/culture-email/600/400',
+    mediaType: 'image',
+    imageUrl: 'https://picsum.photos/seed/culture-email/600/400',
     imageHint: 'person writing email'
   },
   {
     id: 'uk-pub-culture',
-    title: 'The British Pub',
+    title: 'Video: Inside a British Pub',
     region: 'UK',
-    shortText: 'The pub is a central part of British life, serving as a community hub.',
-    longText: '<p>In the UK, a "pub" (public house) is more than just a bar. It\'s a social center where people meet for drinks, food, and conversation. You order drinks and food at the bar, not from a waiter at your table. It\'s common to go to a pub with colleagues after work on a Friday.</p>',
-    tags: ['social', 'daily life'],
-    mediaUrl: 'https://picsum.photos/seed/culture-pub/600/400',
-    imageHint: 'british pub'
+    shortText: 'The pub is a central part of British life. Watch this short video to understand the etiquette and atmosphere.',
+    longText: '<p>In the UK, a "pub" (public house) is more than just a bar. It\'s a social center where people meet for drinks, food, and conversation. This video explains some of the unwritten rules, like ordering at the bar and the concept of "buying a round."</p>',
+    tags: ['social', 'daily life', 'video'],
+    mediaType: 'video',
+    imageUrl: 'https://img.youtube.com/vi/_TP1j5ncu7k/hqdefault.jpg',
+    videoId: '_TP1j5ncu7k',
+    imageHint: 'british pub interior'
   },
   {
     id: 'usa-tipping',
@@ -112,7 +119,8 @@ export const mockCulturalCapsules: CulturalCapsule[] = [
     shortText: 'Tipping is a standard and expected practice in the service industry.',
     longText: '<p>In the United States, tipping is expected for many services, especially at restaurants. A standard tip for good service at a sit-down restaurant is 15-20% of the pre-tax bill. This is because servers often receive a lower base wage, with tips making up a significant portion of their income.</p>',
     tags: ['etiquette', 'money', 'restaurants'],
-    mediaUrl: 'https://picsum.photos/seed/culture-tip/600/400',
+    mediaType: 'image',
+    imageUrl: 'https://picsum.photos/seed/culture-tip/600/400',
     imageHint: 'dollar bills'
   },
   {
@@ -122,7 +130,8 @@ export const mockCulturalCapsules: CulturalCapsule[] = [
     shortText: 'Hockey is more than a sport in Canada; it\'s a national passion.',
     longText: '<p>Ice hockey is Canada\'s official winter sport and a fundamental part of its identity. Conversations about local or NHL teams are common, and it\'s a way for people to connect. Understanding a little about hockey can be a great way to start a conversation with a Canadian.</p>',
     tags: ['sports', 'social', 'conversation'],
-    mediaUrl: 'https://picsum.photos/seed/culture-hockey/600/400',
+    mediaType: 'image',
+    imageUrl: 'https://picsum.photos/seed/culture-hockey/600/400',
     imageHint: 'ice hockey'
   },
   {
@@ -132,7 +141,8 @@ export const mockCulturalCapsules: CulturalCapsule[] = [
     shortText: 'A barbecue, or "barbie," is a popular social gathering in Australia.',
     longText: '<p>Having a barbecue is a quintessential Australian social event, often held in a backyard or a public park. It\'s a casual affair where guests often bring a dish to share (salads, desserts) or their own drinks. It\'s a symbol of the relaxed, outdoor lifestyle valued in Australia.</p>',
     tags: ['social', 'food', 'daily life'],
-    mediaUrl: 'https://picsum.photos/seed/culture-bbq/600/400',
+    mediaType: 'image',
+    imageUrl: 'https://picsum.photos/seed/culture-bbq/600/400',
     imageHint: 'barbecue grill'
   },
   {
@@ -142,7 +152,8 @@ export const mockCulturalCapsules: CulturalCapsule[] = [
     shortText: 'In many English-speaking workplaces, using first names is the norm.',
     longText: '<p>In countries like the US, UK, Canada, and Australia, it is very common to address colleagues and even superiors by their first name. This promotes a feeling of equality and open communication. Unless you are in a very formal environment, it is usually safe to use someone\'s first name after you have been introduced.</p>',
     tags: ['workplace', 'etiquette', 'communication'],
-    mediaUrl: 'https://picsum.photos/seed/culture-name/600/400',
+    mediaType: 'image',
+    imageUrl: 'https://picsum.photos/seed/culture-name/600/400',
     imageHint: 'office meeting'
   }
 ];

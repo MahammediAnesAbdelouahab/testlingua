@@ -108,7 +108,9 @@ export type CulturalCapsule = {
   shortText: string;
   longText: string;
   tags: string[];
-  mediaUrl: string;
+  mediaType: 'image' | 'video';
+  imageUrl: string;
+  videoId?: string;
   imageHint: string;
 };
 
