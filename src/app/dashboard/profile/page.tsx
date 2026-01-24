@@ -32,6 +32,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import Image from 'next/image';
 
 
 function MoodCheck() {
@@ -266,7 +267,8 @@ export default function ProfilePage() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [newDisplayName, setNewDisplayName] = useState('');
   const [isUpdatingName, setIsUpdatingName] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
+  const [isAvatarDialogOpen, setIsAvatarDialogOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -340,7 +342,7 @@ export default function ProfilePage() {
         return;
     }
 
-    setIsUploading(true);
+    setIsUpdatingAvatar(true);
     try {
       const filePath = `profile-pictures/${user.uid}/${file.name}`;
       const fileRef = storageRef(storage, filePath);
@@ -348,11 +350,9 @@ export default function ProfilePage() {
       await uploadBytes(fileRef, file);
       const photoURL = await getDownloadURL(fileRef);
 
-      // Stop the main spinner after upload to improve perceived performance
-      setIsUploading(false);
+      setIsUpdatingAvatar(false);
       toast({ title: 'Upload complete!', description: "Finalizing profile update..." });
 
-      // Update Auth and Firestore in the background (non-blocking)
       updateProfile(user, { photoURL }).catch((error) => {
         toast({
             variant: "destructive",
@@ -363,6 +363,7 @@ export default function ProfilePage() {
       
       const userDocRef = doc(firestore, "users", user.uid);
       updateDocumentNonBlocking(userDocRef, { photoURL });
+      setIsAvatarDialogOpen(false);
 
     } catch (error: any) {
         toast({
@@ -370,9 +371,36 @@ export default function ProfilePage() {
             title: "Upload Failed",
             description: error.message || "Could not upload your picture.",
         });
-        setIsUploading(false);
+        setIsUpdatingAvatar(false);
     }
   };
+  
+    const handleSelectDefaultAvatar = async (photoURL: string) => {
+        setIsUpdatingAvatar(true);
+        try {
+        await updateProfile(user, { photoURL });
+        const userDocRef = doc(firestore, "users", user.uid);
+        updateDocumentNonBlocking(userDocRef, { photoURL });
+
+        toast({ title: "Avatar Updated", description: "Your new avatar has been set." });
+        setIsAvatarDialogOpen(false);
+        } catch (error: any) {
+            toast({
+                variant: "destructive",
+                title: "Update Failed",
+                description: error.message || "Could not update your avatar.",
+            });
+        } finally {
+            setIsUpdatingAvatar(false);
+        }
+    };
+
+    const defaultAvatars = [
+        'https://picsum.photos/seed/avatar1/200',
+        'https://picsum.photos/seed/avatar2/200',
+        'https://picsum.photos/seed/avatar3/200',
+        'https://picsum.photos/seed/avatar4/200',
+    ];
 
 
   return (
@@ -395,22 +423,52 @@ export default function ProfilePage() {
                 hidden 
                 accept="image/png, image/jpeg, image/gif"
               />
-               <div className="relative group">
-                <Avatar className="h-24 w-24 mb-4">
-                  <AvatarImage src={user.photoURL || `https://avatar.vercel.sh/${userData.displayName}.png`} alt={userData.displayName || ''} />
-                  <AvatarFallback>{userData.displayName?.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div 
-                  className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                  onClick={() => !isUploading && fileInputRef.current?.click()}
-                >
-                  {isUploading ? (
-                    <Loader2 className="h-8 w-8 animate-spin text-white" />
-                  ) : (
-                    <Camera className="h-8 w-8 text-white" />
-                  )}
-                </div>
-              </div>
+              <Dialog open={isAvatarDialogOpen} onOpenChange={setIsAvatarDialogOpen}>
+                <DialogTrigger asChild>
+                    <div className="relative group cursor-pointer">
+                    <Avatar className="h-24 w-24 mb-4">
+                        <AvatarImage src={user.photoURL || `https://avatar.vercel.sh/${userData.displayName}.png`} alt={userData.displayName || ''} />
+                        <AvatarFallback>{userData.displayName?.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        {isUpdatingAvatar ? (
+                        <Loader2 className="h-8 w-8 animate-spin text-white" />
+                        ) : (
+                        <Camera className="h-8 w-8 text-white" />
+                        )}
+                    </div>
+                    </div>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                    <DialogTitle>Choose Your Avatar</DialogTitle>
+                    <DialogDescription>
+                        Select a default avatar or upload your own.
+                    </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid grid-cols-4 gap-4 py-4">
+                        {defaultAvatars.map((avatarUrl, index) => (
+                            <div key={index} className="relative aspect-square rounded-full overflow-hidden cursor-pointer group" onClick={() => handleSelectDefaultAvatar(avatarUrl)}>
+                                <Image src={avatarUrl} alt={`Default Avatar ${index + 1}`} fill className="object-cover" />
+                                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <CheckCircle className="h-8 w-8 text-white" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <DialogFooter>
+                        <Button 
+                            variant="outline" 
+                            className="w-full" 
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={isUpdatingAvatar}
+                        >
+                            Upload from device
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+                </Dialog>
+
               <h2 className="text-xl font-semibold">{userData.displayName}</h2>
               <p className="text-muted-foreground">{userData.email}</p>
                <div className="flex gap-2 items-center mt-2">
