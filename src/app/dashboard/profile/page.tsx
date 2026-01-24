@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { mockUserStats } from "@/lib/data";
-import { useUser } from "@/context/user-context";
+import { useUser, useAuth } from "@/context/user-context";
 import { Edit, HelpCircle, BookOpen, Target, Loader2, KeyRound, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -14,9 +14,20 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Slider } from "@/components/ui/slider";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useFirestore } from "@/firebase";
 import { doc, updateDoc } from "firebase/firestore";
+import { updateProfile } from 'firebase/auth';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 
 
 function MoodCheck() {
@@ -151,7 +162,19 @@ function TeacherAccessCard() {
 export default function ProfilePage() {
   const { user, userData, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const auth = useAuth();
   const { toast } = useToast();
+
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [newDisplayName, setNewDisplayName] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  useEffect(() => {
+    if (userData?.displayName) {
+        setNewDisplayName(userData.displayName);
+    }
+  }, [userData?.displayName]);
+
 
   if (isUserLoading || !user || !userData) {
     return (
@@ -177,6 +200,36 @@ export default function ProfilePage() {
         });
     }
   };
+
+  const handleProfileUpdate = async () => {
+    if (!newDisplayName.trim()) {
+      toast({ variant: "destructive", title: "Invalid Name", description: "Display name cannot be empty." });
+      return;
+    }
+    if (newDisplayName.trim() === userData?.displayName) {
+      setIsEditDialogOpen(false);
+      return;
+    }
+    
+    setIsUpdating(true);
+    try {
+      await updateProfile(user, { displayName: newDisplayName.trim() });
+      const userDocRef = doc(firestore, "users", user.uid);
+      await updateDoc(userDocRef, { displayName: newDisplayName.trim() });
+
+      toast({ title: "Profile Updated", description: "Your display name has been changed." });
+      setIsEditDialogOpen(false);
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: error.message || "Could not update your profile.",
+      });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
 
   return (
     <div className="space-y-6">
@@ -204,9 +257,45 @@ export default function ProfilePage() {
                 )}
                </div>
               <p className="text-sm text-muted-foreground mt-2">Joined on {userData.createdAt instanceof Date ? userData.createdAt.toLocaleDateString() : 'N/A'}</p>
-              <Button variant="outline" size="sm" className="mt-4">
-                <Edit className="mr-2 h-4 w-4" /> Edit Profile
-              </Button>
+              
+              <Dialog open={isEditDialogOpen} onOpenChange={(isOpen) => {
+                  setIsEditDialogOpen(isOpen);
+                  if (isOpen) setNewDisplayName(userData.displayName);
+              }}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" size="sm" className="mt-4">
+                    <Edit className="mr-2 h-4 w-4" /> Edit Profile
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Edit Profile</DialogTitle>
+                    <DialogDescription>
+                      Update your display name. This will be visible on leaderboards.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="displayName" className="text-right">
+                        Name
+                      </Label>
+                      <Input
+                        id="displayName"
+                        value={newDisplayName}
+                        onChange={(e) => setNewDisplayName(e.target.value)}
+                        className="col-span-3"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button type="button" onClick={handleProfileUpdate} disabled={isUpdating}>
+                      {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      Save changes
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
             </CardContent>
           </Card>
           <TeacherAccessCard />
