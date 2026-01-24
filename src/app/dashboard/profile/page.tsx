@@ -1,12 +1,11 @@
-
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { mockUserStats } from "@/lib/data";
-import { useUser, useAuth } from "@/context/user-context";
-import { Edit, HelpCircle, BookOpen, Target, Loader2, KeyRound, CheckCircle } from "lucide-react";
+import { useUser } from "@/context/user-context";
+import { Edit, HelpCircle, Loader2, KeyRound, CheckCircle, Camera } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -14,10 +13,11 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Slider } from "@/components/ui/slider";
-import { useState, useEffect } from "react";
-import { useFirestore } from "@/firebase";
+import { useState, useEffect, useRef } from "react";
+import { useFirestore, useStorage } from "@/firebase";
 import { doc, updateDoc } from "firebase/firestore";
-import { updateProfile } from 'firebase/auth';
+import { updateProfile, updatePassword } from 'firebase/auth';
+import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +28,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
 
 function MoodCheck() {
@@ -158,16 +162,112 @@ function TeacherAccessCard() {
   );
 }
 
+const passwordSchema = z.object({
+  newPassword: z.string().min(6, "Password must be at least 6 characters."),
+  confirmPassword: z.string(),
+}).refine(data => data.newPassword === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
+});
+type PasswordFormValues = z.infer<typeof passwordSchema>;
+
+function ChangePasswordCard() {
+  const { user } = useUser();
+  const { toast } = useToast();
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  const form = useForm<PasswordFormValues>({
+    resolver: zodResolver(passwordSchema),
+    defaultValues: { newPassword: '', confirmPassword: '' },
+  });
+
+  const handlePasswordUpdate = async (data: PasswordFormValues) => {
+    if (!user) return;
+    setIsUpdating(true);
+    try {
+      await updatePassword(user, data.newPassword);
+      toast({ title: "Password Updated", description: "Your password has been changed successfully." });
+      form.reset();
+    } catch (error: any) {
+      console.error(error);
+      let description = "An unknown error occurred.";
+      if (error.code === 'auth/requires-recent-login') {
+        description = "This action is sensitive and requires recent authentication. Please log out and log back in to change your password.";
+      } else {
+        description = error.message;
+      }
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: description,
+      });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  return (
+     <Card>
+      <CardHeader>
+        <CardTitle className="font-headline flex items-center gap-2">
+          <KeyRound /> Security
+        </CardTitle>
+        <CardDescription>
+          Change your account password.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handlePasswordUpdate)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="newPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>New Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="••••••••" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Confirm New Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="••••••••" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" disabled={isUpdating}>
+                {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Change Password
+              </Button>
+            </form>
+          </Form>
+      </CardContent>
+    </Card>
+  );
+}
+
 
 export default function ProfilePage() {
   const { user, userData, isUserLoading } = useUser();
   const firestore = useFirestore();
-  const auth = useAuth();
+  const storage = useStorage();
   const { toast } = useToast();
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [newDisplayName, setNewDisplayName] = useState('');
-  const [isUpdating, setIsUpdating] = useState(false);
+  const [isUpdatingName, setIsUpdatingName] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (userData?.displayName) {
@@ -201,7 +301,7 @@ export default function ProfilePage() {
     }
   };
 
-  const handleProfileUpdate = async () => {
+  const handleProfileNameUpdate = async () => {
     if (!newDisplayName.trim()) {
       toast({ variant: "destructive", title: "Invalid Name", description: "Display name cannot be empty." });
       return;
@@ -211,7 +311,7 @@ export default function ProfilePage() {
       return;
     }
     
-    setIsUpdating(true);
+    setIsUpdatingName(true);
     try {
       await updateProfile(user, { displayName: newDisplayName.trim() });
       const userDocRef = doc(firestore, "users", user.uid);
@@ -226,7 +326,42 @@ export default function ProfilePage() {
         description: error.message || "Could not update your profile.",
       });
     } finally {
-      setIsUpdating(false);
+      setIsUpdatingName(false);
+    }
+  };
+
+  const handlePictureUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!event.target.files || event.target.files.length === 0) {
+        return;
+    }
+    const file = event.target.files[0];
+    if (!file.type.startsWith('image/')) {
+        toast({ variant: "destructive", title: "Invalid File", description: "Please select an image file." });
+        return;
+    }
+
+    setIsUploading(true);
+    try {
+        const filePath = `profile-pictures/${user.uid}/${file.name}`;
+        const fileRef = storageRef(storage, filePath);
+        
+        await uploadBytes(fileRef, file);
+        const photoURL = await getDownloadURL(fileRef);
+
+        await updateProfile(user, { photoURL });
+        const userDocRef = doc(firestore, "users", user.uid);
+        await updateDoc(userDocRef, { photoURL });
+
+        toast({ title: "Profile Picture Updated", description: "Your new picture has been saved." });
+
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Upload Failed",
+            description: error.message || "Could not upload your picture.",
+        });
+    } finally {
+        setIsUploading(false);
     }
   };
 
@@ -244,10 +379,29 @@ export default function ProfilePage() {
               <CardTitle className="font-headline">My Profile</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col items-center text-center">
-              <Avatar className="h-24 w-24 mb-4">
-                <AvatarImage src={user.photoURL || `https://avatar.vercel.sh/${userData.displayName}.png`} alt={userData.displayName || ''} />
-                <AvatarFallback>{userData.displayName?.charAt(0)}</AvatarFallback>
-              </Avatar>
+               <input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handlePictureUpload} 
+                hidden 
+                accept="image/png, image/jpeg, image/gif"
+              />
+               <div className="relative group">
+                <Avatar className="h-24 w-24 mb-4">
+                  <AvatarImage src={user.photoURL || `https://avatar.vercel.sh/${userData.displayName}.png`} alt={userData.displayName || ''} />
+                  <AvatarFallback>{userData.displayName?.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div 
+                  className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                  onClick={() => !isUploading && fileInputRef.current?.click()}
+                >
+                  {isUploading ? (
+                    <Loader2 className="h-8 w-8 animate-spin text-white" />
+                  ) : (
+                    <Camera className="h-8 w-8 text-white" />
+                  )}
+                </div>
+              </div>
               <h2 className="text-xl font-semibold">{userData.displayName}</h2>
               <p className="text-muted-foreground">{userData.email}</p>
                <div className="flex gap-2 items-center mt-2">
@@ -258,13 +412,10 @@ export default function ProfilePage() {
                </div>
               <p className="text-sm text-muted-foreground mt-2">Joined on {userData.createdAt instanceof Date ? userData.createdAt.toLocaleDateString() : 'N/A'}</p>
               
-              <Dialog open={isEditDialogOpen} onOpenChange={(isOpen) => {
-                  setIsEditDialogOpen(isOpen);
-                  if (isOpen) setNewDisplayName(userData.displayName);
-              }}>
+              <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm" className="mt-4">
-                    <Edit className="mr-2 h-4 w-4" /> Edit Profile
+                    <Edit className="mr-2 h-4 w-4" /> Edit Name
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -288,8 +439,8 @@ export default function ProfilePage() {
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button type="button" onClick={handleProfileUpdate} disabled={isUpdating}>
-                      {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    <Button type="button" onClick={handleProfileNameUpdate} disabled={isUpdatingName}>
+                      {isUpdatingName && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                       Save changes
                     </Button>
                   </DialogFooter>
@@ -301,23 +452,8 @@ export default function ProfilePage() {
           <TeacherAccessCard />
         </div>
         <div className="md:col-span-2 space-y-6">
+            <ChangePasswordCard />
             <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline">Placement Test</CardTitle>
-                    <CardDescription>
-                      {userData.cefrLevel ? "You can retake the test to re-evaluate your level." : "Take a test to determine your language level."}
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                     <Button asChild variant="outline" className="w-full">
-                       <Link href="/dashboard/learn/placement-test">
-                          <Target className="mr-2 h-4 w-4" />
-                          {userData.cefrLevel ? "Retake Test" : "Take Test"}
-                       </Link>
-                    </Button>
-                </CardContent>
-            </Card>
-             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Notifications</CardTitle>
                 </CardHeader>
