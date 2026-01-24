@@ -13,9 +13,11 @@ import {
   Trophy,
   BarChart3,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useUser } from '@/context/user-context';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -27,6 +29,8 @@ const navItems = [
   { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
 ];
 
+const adminNavItem = { href: '/dashboard/admin', icon: ShieldCheck, label: 'Admin' };
+
 interface AppSidebarProps {
   className?: string;
   onLinkClick?: () => void;
@@ -34,6 +38,7 @@ interface AppSidebarProps {
 
 export function AppSidebar({ className, onLinkClick }: AppSidebarProps) {
   const pathname = usePathname();
+  const { userData } = useUser();
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (onLinkClick) {
@@ -70,6 +75,20 @@ export function AppSidebar({ className, onLinkClick }: AppSidebarProps) {
               {label}
             </Link>
           ))}
+          {userData?.role === 'admin' && (
+             <Link
+              key={adminNavItem.href}
+              href={adminNavItem.href}
+              onClick={handleLinkClick}
+              className={cn(
+                'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
+                pathname === adminNavItem.href && 'bg-muted text-primary'
+              )}
+            >
+              <adminNavItem.icon className="h-4 w-4" />
+              {adminNavItem.label}
+            </Link>
+          )}
         </nav>
       </div>
       <div className="mt-auto p-4 border-t">

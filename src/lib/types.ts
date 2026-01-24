@@ -20,7 +20,7 @@ export type User = {
   uid: string;
   displayName: string;
   email: string;
-  role: "student" | "teacher";
+  role: "student" | "teacher" | "admin";
   xp: number;
   stars: number;
   streak: number;
