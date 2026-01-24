@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Slider } from "@/components/ui/slider";
 import { useState, useEffect, useRef } from "react";
-import { useFirestore, useStorage } from "@/firebase";
+import { useFirestore, useStorage, updateDocumentNonBlocking } from "@/firebase";
 import { doc, updateDoc } from "firebase/firestore";
 import { updateProfile, updatePassword } from 'firebase/auth';
 import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -342,17 +342,27 @@ export default function ProfilePage() {
 
     setIsUploading(true);
     try {
-        const filePath = `profile-pictures/${user.uid}/${file.name}`;
-        const fileRef = storageRef(storage, filePath);
-        
-        await uploadBytes(fileRef, file);
-        const photoURL = await getDownloadURL(fileRef);
+      const filePath = `profile-pictures/${user.uid}/${file.name}`;
+      const fileRef = storageRef(storage, filePath);
 
-        await updateProfile(user, { photoURL });
-        const userDocRef = doc(firestore, "users", user.uid);
-        await updateDoc(userDocRef, { photoURL });
+      await uploadBytes(fileRef, file);
+      const photoURL = await getDownloadURL(fileRef);
 
-        toast({ title: "Profile Picture Updated", description: "Your new picture has been saved." });
+      // Stop the main spinner after upload to improve perceived performance
+      setIsUploading(false);
+      toast({ title: 'Upload complete!', description: "Finalizing profile update..." });
+
+      // Update Auth and Firestore in the background (non-blocking)
+      updateProfile(user, { photoURL }).catch((error) => {
+        toast({
+            variant: "destructive",
+            title: "Auth Update Failed",
+            description: "Could not update your profile picture in authentication.",
+        });
+      });
+      
+      const userDocRef = doc(firestore, "users", user.uid);
+      updateDocumentNonBlocking(userDocRef, { photoURL });
 
     } catch (error: any) {
         toast({
@@ -360,7 +370,6 @@ export default function ProfilePage() {
             title: "Upload Failed",
             description: error.message || "Could not upload your picture.",
         });
-    } finally {
         setIsUploading(false);
     }
   };
