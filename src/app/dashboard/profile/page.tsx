@@ -172,91 +172,6 @@ const passwordSchema = z.object({
 });
 type PasswordFormValues = z.infer<typeof passwordSchema>;
 
-function ChangePasswordCard() {
-  const { user } = useUser();
-  const { toast } = useToast();
-  const [isUpdating, setIsUpdating] = useState(false);
-
-  const form = useForm<PasswordFormValues>({
-    resolver: zodResolver(passwordSchema),
-    defaultValues: { newPassword: '', confirmPassword: '' },
-  });
-
-  const handlePasswordUpdate = async (data: PasswordFormValues) => {
-    if (!user) return;
-    setIsUpdating(true);
-    try {
-      await updatePassword(user, data.newPassword);
-      toast({ title: "Password Updated", description: "Your password has been changed successfully." });
-      form.reset();
-    } catch (error: any) {
-      console.error(error);
-      let description = "An unknown error occurred.";
-      if (error.code === 'auth/requires-recent-login') {
-        description = "This action is sensitive and requires recent authentication. Please log out and log back in to change your password.";
-      } else {
-        description = error.message;
-      }
-      toast({
-        variant: "destructive",
-        title: "Update Failed",
-        description: description,
-      });
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-
-  return (
-     <Card>
-      <CardHeader>
-        <CardTitle className="font-headline flex items-center gap-2">
-          <KeyRound /> Security
-        </CardTitle>
-        <CardDescription>
-          Change your account password.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(handlePasswordUpdate)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="newPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>New Password</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="••••••••" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="confirmPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Confirm New Password</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="••••••••" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" disabled={isUpdating}>
-                {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Change Password
-              </Button>
-            </form>
-          </Form>
-      </CardContent>
-    </Card>
-  );
-}
-
 
 export default function ProfilePage() {
   const { user, userData, isUserLoading } = useUser();
@@ -265,11 +180,19 @@ export default function ProfilePage() {
   const { toast } = useToast();
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [newDisplayName, setNewDisplayName] = useState('');
   const [isUpdatingName, setIsUpdatingName] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
   const [isAvatarDialogOpen, setIsAvatarDialogOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const passwordForm = useForm<PasswordFormValues>({
+    resolver: zodResolver(passwordSchema),
+    defaultValues: { newPassword: '', confirmPassword: '' },
+  });
+
 
   useEffect(() => {
     if (userData?.displayName) {
@@ -331,6 +254,33 @@ export default function ProfilePage() {
       setIsUpdatingName(false);
     }
   };
+  
+  const handlePasswordUpdate = async (data: PasswordFormValues) => {
+    if (!user) return;
+    setIsUpdatingPassword(true);
+    try {
+      await updatePassword(user, data.newPassword);
+      toast({ title: "Password Updated", description: "Your password has been changed successfully." });
+      passwordForm.reset();
+      setIsPasswordDialogOpen(false);
+    } catch (error: any) {
+      console.error(error);
+      let description = "An unknown error occurred.";
+      if (error.code === 'auth/requires-recent-login') {
+        description = "This action is sensitive and requires recent authentication. Please log out and log back in to change your password.";
+      } else {
+        description = error.message;
+      }
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: description,
+      });
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
+
 
   const handlePictureUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!event.target.files || event.target.files.length === 0) {
@@ -479,47 +429,97 @@ export default function ProfilePage() {
                </div>
               <p className="text-sm text-muted-foreground mt-2">Joined on {userData.createdAt instanceof Date ? userData.createdAt.toLocaleDateString() : 'N/A'}</p>
               
-              <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="sm" className="mt-4">
-                    <Edit className="mr-2 h-4 w-4" /> Edit Name
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Edit Profile</DialogTitle>
-                    <DialogDescription>
-                      Update your display name. This will be visible on leaderboards.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                      <Label htmlFor="displayName" className="text-right">
-                        Name
-                      </Label>
-                      <Input
-                        id="displayName"
-                        value={newDisplayName}
-                        onChange={(e) => setNewDisplayName(e.target.value)}
-                        className="col-span-3"
-                      />
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button type="button" onClick={handleProfileNameUpdate} disabled={isUpdatingName}>
-                      {isUpdatingName && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      Save changes
+              <div className="flex items-center gap-2 mt-4">
+                <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                    <DialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                        <Edit className="mr-2 h-4 w-4" /> Edit Name
                     </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
+                    </DialogTrigger>
+                    <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Edit Profile</DialogTitle>
+                        <DialogDescription>
+                        Update your display name. This will be visible on leaderboards.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="displayName" className="text-right">
+                            Name
+                        </Label>
+                        <Input
+                            id="displayName"
+                            value={newDisplayName}
+                            onChange={(e) => setNewDisplayName(e.target.value)}
+                            className="col-span-3"
+                        />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button type="button" onClick={handleProfileNameUpdate} disabled={isUpdatingName}>
+                        {isUpdatingName && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Save changes
+                        </Button>
+                    </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+
+                <Dialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
+                    <DialogTrigger asChild>
+                         <Button variant="outline" size="sm">
+                            <KeyRound className="mr-2 h-4 w-4" /> Change Password
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Change Password</DialogTitle>
+                        </DialogHeader>
+                        <Form {...passwordForm}>
+                            <form onSubmit={passwordForm.handleSubmit(handlePasswordUpdate)} className="space-y-4">
+                            <FormField
+                                control={passwordForm.control}
+                                name="newPassword"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>New Password</FormLabel>
+                                    <FormControl>
+                                    <Input type="password" placeholder="••••••••" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={passwordForm.control}
+                                name="confirmPassword"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Confirm New Password</FormLabel>
+                                    <FormControl>
+                                    <Input type="password" placeholder="••••••••" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <DialogFooter>
+                                <Button type="submit" disabled={isUpdatingPassword}>
+                                    {isUpdatingPassword && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    Change Password
+                                </Button>
+                            </DialogFooter>
+                            </form>
+                        </Form>
+                    </DialogContent>
+                </Dialog>
+              </div>
 
             </CardContent>
           </Card>
           <TeacherAccessCard />
         </div>
         <div className="md:col-span-2 space-y-6">
-            <ChangePasswordCard />
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Notifications</CardTitle>
