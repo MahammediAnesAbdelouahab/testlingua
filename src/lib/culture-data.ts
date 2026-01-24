@@ -1,6 +1,6 @@
 import type { CulturalCapsule, CultureProgress } from './types';
 
-export const mockCulturalCapsules: CulturalCapsule[] = [
+export let mockCulturalCapsules: CulturalCapsule[] = [
   {
     id: 'uk-tea',
     title: 'The Art of British Queuing',
@@ -173,3 +173,16 @@ export let mockCultureProgress: CultureProgress[] = [
     updatedAt: new Date('2024-07-21T11:30:00Z'),
   },
 ];
+
+/**
+ * Adds a new cultural capsule to the mock data array.
+ * This is a simulation for client-side interactivity. In a real app,
+ * this would be a database operation.
+ * @param capsule The new capsule to add.
+ */
+export function addMockCapsule(capsule: CulturalCapsule) {
+    // Prevent duplicates
+    if (!mockCulturalCapsules.find(c => c.id === capsule.id)) {
+        mockCulturalCapsules.unshift(capsule); // Add to the beginning of the list
+    }
+}

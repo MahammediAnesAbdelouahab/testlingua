@@ -111,6 +111,7 @@ export type CulturalCapsule = {
   mediaType: 'image' | 'video';
   imageUrl: string;
   videoId?: string;
+  videoUrl?: string; // For self-hosted videos
   imageHint: string;
 };
 

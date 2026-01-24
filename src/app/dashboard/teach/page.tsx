@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { GraduationCap, LayoutGrid, Lightbulb, Users, BarChart3, Lock, ArrowRight, FileText } from 'lucide-react';
+import { GraduationCap, LayoutGrid, Lightbulb, Users, BarChart3, Lock, ArrowRight, FileText, PlusCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/context/user-context";
@@ -76,6 +76,19 @@ function TeacherDashboard() {
                      <Button asChild>
                         <Link href="/dashboard/teach/esp-assistant">
                             Open ESP Assistant <ArrowRight className="ml-2" />
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
+            <Card className="flex flex-col">
+                <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2"><PlusCircle/> Create Culture Capsule</CardTitle>
+                    <CardDescription>Add a new cultural lesson, including your own images or videos.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow flex items-end">
+                     <Button asChild>
+                        <Link href="/dashboard/teach/create-capsule">
+                            Create New Capsule <ArrowRight className="ml-2" />
                         </Link>
                     </Button>
                 </CardContent>

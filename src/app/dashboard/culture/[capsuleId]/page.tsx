@@ -103,7 +103,11 @@ export default function CapsuleDetailPage() {
         </Link>
       <Card>
         <div className="relative w-full aspect-video bg-slate-200 dark:bg-slate-800 rounded-t-lg overflow-hidden">
-            {capsule.mediaType === 'video' && capsule.videoId ? (
+            {capsule.mediaType === 'video' && capsule.videoUrl ? (
+                <video src={capsule.videoUrl} controls className="absolute top-0 left-0 w-full h-full object-cover">
+                    Your browser does not support the video tag.
+                </video>
+             ) : capsule.mediaType === 'video' && capsule.videoId ? (
               <iframe
                 className="absolute top-0 left-0 w-full h-full"
                 src={`https://www.youtube.com/embed/${capsule.videoId}`}
