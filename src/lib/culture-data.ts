@@ -97,8 +97,8 @@ export let mockCulturalCapsules: CulturalCapsule[] = [
     `,
     tags: ['business', 'global', 'video', 'professional'],
     mediaType: 'video',
-    imageUrl: 'https://img.youtube.com/vi/ALW2ZTo9_is/hqdefault.jpg',
-    videoId: 'ALW2ZTo9_is',
+    imageUrl: 'https://img.youtube.com/vi/EU7sKbH-nZc/hqdefault.jpg',
+    videoId: 'EU7sKbH-nZc',
     imageHint: 'business meeting'
   },
   {
