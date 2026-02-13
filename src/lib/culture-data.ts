@@ -57,8 +57,8 @@ export let mockCulturalCapsules: CulturalCapsule[] = [
     `,
     tags: ['etiquette', 'tradition', 'video', 'UK'],
     mediaType: 'video',
-    imageUrl: 'https://img.youtube.com/vi/fAt_J6Z_Y_Y/hqdefault.jpg',
-    videoId: 'fAt_J6Z_Y_Y',
+    imageUrl: 'https://img.youtube.com/vi/LCBYBW_H0SY/hqdefault.jpg',
+    videoId: 'LCBYBW_H0SY',
     imageHint: 'afternoon tea'
   },
   {
