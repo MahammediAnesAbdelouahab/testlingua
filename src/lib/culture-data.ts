@@ -22,6 +22,86 @@ export let mockCulturalCapsules: CulturalCapsule[] = [
     imageHint: 'people queuing'
   },
   {
+    id: 'usa-nyc-food',
+    title: 'Video: New York Street Food Culture',
+    region: 'USA',
+    shortText: 'From hot dog stands to halal carts, experience the fast-paced culinary world of NYC.',
+    longText: `
+        <p>New York City is a melting pot of cultures, and nowhere is this more evident than in its street food. For many New Yorkers, grabbing a quick bite from a sidewalk vendor is a daily ritual.</p>
+        <p><strong>What to watch for:</strong></p>
+        <ul>
+            <li><strong>The Hustle:</strong> Notice how quickly transactions happen. Efficiency is valued!</li>
+            <li><strong>Variety:</strong> You can find food from almost every corner of the globe on a single block.</li>
+            <li><strong>The "Regular":</strong> Many vendors have daily customers, showing a sense of community amidst the chaos.</li>
+        </ul>
+    `,
+    tags: ['food', 'daily life', 'video', 'USA'],
+    mediaType: 'video',
+    imageUrl: 'https://img.youtube.com/vi/ysdI2hD2v6c/hqdefault.jpg',
+    videoId: 'ysdI2hD2v6c',
+    imageHint: 'new york street'
+  },
+  {
+    id: 'uk-tea-etiquette',
+    title: 'Video: British Afternoon Tea Etiquette',
+    region: 'UK',
+    shortText: 'Learn the "dos and don’ts" of one of Britain\'s most famous and formal traditions.',
+    longText: `
+        <p>Afternoon tea is a tradition dating back to the 1840s. While usually a treat for special occasions today, the etiquette remains a fascinating glimpse into British social history.</p>
+        <p><strong>Key Etiquette Tips:</strong></p>
+        <ul>
+            <li><strong>The Scone Debate:</strong> Cream then jam, or jam then cream? (It depends on who you ask!)</li>
+            <li><strong>Stirring:</strong> Never circle the spoon; move it back and forth in a 6-to-12 o'clock motion.</li>
+            <li><strong>Pinkies Down:</strong> Contrary to popular belief, sticking your pinky finger out is actually considered "nouveau riche" and incorrect.</li>
+        </ul>
+    `,
+    tags: ['etiquette', 'tradition', 'video', 'UK'],
+    mediaType: 'video',
+    imageUrl: 'https://img.youtube.com/vi/fAt_J6Z_Y_Y/hqdefault.jpg',
+    videoId: 'fAt_J6Z_Y_Y',
+    imageHint: 'afternoon tea'
+  },
+  {
+    id: 'can-nature',
+    title: 'Video: Canada’s Relationship with Nature',
+    region: 'Canada',
+    shortText: 'Explore how the vast wilderness shapes Canadian identity and daily outdoor life.',
+    longText: `
+        <p>Canada is the second-largest country in the world, and much of it is untouched wilderness. This proximity to nature deeply influences Canadian culture, from weekend camping trips to environmental stewardship.</p>
+        <p><strong>Cultural Observations:</strong></p>
+        <ul>
+            <li><strong>The "Great Outdoors":</strong> Hiking, canoeing, and skiing are not just hobbies; they are central to the Canadian lifestyle.</li>
+            <li><strong>Respect for Wildlife:</strong> Canadians generally have a high awareness of living alongside bears, moose, and other animals.</li>
+            <li><strong>Seasonal Living:</strong> Embracing the extreme changes in weather is a point of national pride.</li>
+        </ul>
+    `,
+    tags: ['nature', 'identity', 'video', 'Canada'],
+    mediaType: 'video',
+    imageUrl: 'https://img.youtube.com/vi/L_L7E_fm_to/hqdefault.jpg',
+    videoId: 'L_L7E_fm_to',
+    imageHint: 'canadian landscape'
+  },
+  {
+    id: 'global-business',
+    title: 'Video: Global Business Etiquette',
+    region: 'Global',
+    shortText: 'A guide to navigating international professional environments using English as a bridge.',
+    longText: `
+        <p>When working in international teams, English often serves as the "lingua franca." However, cultural expectations around business can still vary wildly.</p>
+        <p><strong>Key Concepts:</strong></p>
+        <ul>
+            <li><strong>Directness vs. Indirectness:</strong> Some cultures value getting straight to the point, while others prioritize building relationships first.</li>
+            <li><strong>Hierarchy:</strong> The level of formality used with superiors differs significantly between countries like the US and more traditional corporate cultures.</li>
+            <li><strong>Time Perception:</strong> "On time" means different things in different places!</li>
+        </ul>
+    `,
+    tags: ['business', 'global', 'video', 'professional'],
+    mediaType: 'video',
+    imageUrl: 'https://img.youtube.com/vi/ALW2ZTo9_is/hqdefault.jpg',
+    videoId: 'ALW2ZTo9_is',
+    imageHint: 'business meeting'
+  },
+  {
     id: 'usa-small-talk',
     title: 'American Small Talk',
     region: 'USA',
