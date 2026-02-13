@@ -76,8 +76,8 @@ export let mockCulturalCapsules: CulturalCapsule[] = [
     `,
     tags: ['greetings', 'slang', 'language', 'video'],
     mediaType: 'video',
-    imageUrl: 'https://img.youtube.com/vi/ysdI2hD2v6c/hqdefault.jpg',
-    videoId: 'ysdI2hD2v6c',
+    imageUrl: 'https://img.youtube.com/vi/146LrIJ84Jk/hqdefault.jpg',
+    videoId: '146LrIJ84Jk',
     imageHint: 'australian landscape'
   },
   {
