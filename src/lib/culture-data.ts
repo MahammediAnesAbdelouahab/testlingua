@@ -77,8 +77,8 @@ export let mockCulturalCapsules: CulturalCapsule[] = [
     `,
     tags: ['nature', 'identity', 'video', 'Canada'],
     mediaType: 'video',
-    imageUrl: 'https://img.youtube.com/vi/L_L7E_fm_to/hqdefault.jpg',
-    videoId: 'L_L7E_fm_to',
+    imageUrl: 'https://img.youtube.com/vi/AclynZ4SGi0/hqdefault.jpg',
+    videoId: 'AclynZ4SGi0',
     imageHint: 'canadian landscape'
   },
   {
