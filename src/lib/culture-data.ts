@@ -37,8 +37,8 @@ export let mockCulturalCapsules: CulturalCapsule[] = [
     `,
     tags: ['food', 'daily life', 'video', 'USA'],
     mediaType: 'video',
-    imageUrl: 'https://img.youtube.com/vi/ysdI2hD2v6c/hqdefault.jpg',
-    videoId: 'ysdI2hD2v6c',
+    imageUrl: 'https://img.youtube.com/vi/Hi7tDtxZC7Y/hqdefault.jpg',
+    videoId: 'Hi7tDtxZC7Y',
     imageHint: 'new york street'
   },
   {
