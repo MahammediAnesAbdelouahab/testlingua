@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Headset, PlayCircle, Star } from 'lucide-react';
+import { Headset, PlayCircle, Star, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -15,13 +15,10 @@ export default function XRScenarioPage() {
        <div>
             <Button variant="ghost" asChild>
                 <Link href="/dashboard/culture">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Cultural Capsules
                 </Link>
             </Button>
-            <h1 className="text-3xl font-bold font-headline mt-2 flex items-center gap-2">
-                <Headset /> XR Culture Mode
-            </h1>
-            <p className="text-muted-foreground">Immerse yourself in interactive 360° and VR scenarios.</p>
         </div>
 
         <Card>

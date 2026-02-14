@@ -41,14 +41,14 @@ export default function CulturePage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card className="flex flex-col justify-between md:col-span-2">
+          <Card className="flex flex-col justify-between md:col-span-2 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/50 dark:to-purple-950/50 border-blue-200 dark:border-blue-800">
               <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2"><Headset/> XR Culture Mode</CardTitle>
-                <CardDescription>Step into immersive virtual reality cultural scenarios. Coming soon!</CardDescription>
+                <CardTitle className="font-headline flex items-center gap-2"><Headset className="text-blue-500"/> Featured XR Scenario</CardTitle>
+                <CardDescription>Practice ordering food and interacting with a waiter in an immersive 360° video experience.</CardDescription>
               </CardHeader>
                <CardContent>
-                  <Button asChild variant="secondary">
-                    <Link href="/dashboard/culture/xr">Learn More <ArrowRight className="ml-2 h-4 w-4"/></Link>
+                  <Button asChild>
+                    <Link href="/dashboard/culture/xr">Launch Experience <ArrowRight className="ml-2 h-4 w-4"/></Link>
                   </Button>
               </CardContent>
           </Card>
