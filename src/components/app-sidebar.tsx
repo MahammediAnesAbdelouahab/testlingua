@@ -13,6 +13,7 @@ import {
   BarChart3,
   X,
   ShieldCheck,
+  Smile,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -20,6 +21,7 @@ import { useUser } from '@/context/user-context';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/dashboard/mood', icon: Smile, label: 'Mood Check' },
   { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
   { href: '/dashboard/learn', icon: BookOpen, label: 'Learn' },
   { href: '/dashboard/culture', icon: Globe2, label: 'Culture' },

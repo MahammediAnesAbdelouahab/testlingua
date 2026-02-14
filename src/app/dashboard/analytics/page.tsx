@@ -6,7 +6,6 @@ import { HelpCircle, BrainCircuit, Smile, Activity } from "lucide-react";
 import { mockUserStats } from "@/lib/data";
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { MoodCheck } from '@/components/mood-check';
 
 const activityData = [
   { day: 'Mon', active: 1 },
@@ -25,8 +24,6 @@ export default function AnalyticsPage() {
                 <h1 className="text-3xl font-bold font-headline">My Analytics</h1>
                 <p className="text-muted-foreground">An overview of your learning patterns and progress.</p>
             </div>
-
-            <MoodCheck />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card>
