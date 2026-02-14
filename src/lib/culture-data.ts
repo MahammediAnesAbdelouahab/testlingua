@@ -1,4 +1,4 @@
-import type { CulturalCapsule, CultureProgress } from './types';
+import type { CulturalCapsule, CultureProgress, XRScenario } from './types';
 
 export let mockCulturalCapsules: CulturalCapsule[] = [
   {
@@ -253,6 +253,43 @@ export let mockCultureProgress: CultureProgress[] = [
     updatedAt: new Date('2024-07-21T11:30:00Z'),
   },
 ];
+
+export const mockXRScenarios: XRScenario[] = [
+  {
+    id: 'restaurant-en-vr',
+    title: 'Learn English in VR - Restaurant Lesson',
+    description: 'Practice ordering food, asking for the bill, and interacting with a waiter in this immersive virtual restaurant experience.',
+    level: 'Beginner',
+    badgeText: 'VR / 360° Video',
+    videoId: 'bpU8Oczc_OA',
+    imageUrl: 'https://img.youtube.com/vi/bpU8Oczc_OA/hqdefault.jpg',
+    imageHint: 'virtual restaurant',
+    disabled: false,
+  },
+  {
+    id: 'london-coffee-order',
+    title: 'Ordering Coffee in London',
+    description: 'Navigate the busy environment of a London coffee shop and practice your ordering skills.',
+    level: 'Intermediate',
+    badgeText: 'VR / 360° Video',
+    videoId: 'some-other-id',
+    imageUrl: 'https://picsum.photos/seed/xr-coffee/600/400',
+    imageHint: 'london coffee shop',
+    disabled: true,
+  },
+  {
+    id: 'nyc-business-meeting',
+    title: 'Business Meeting in New York',
+    description: 'Participate in a simulated business meeting, practice professional language, and learn corporate etiquette.',
+    level: 'Advanced',
+    badgeText: 'VR / 360° Video',
+    videoId: 'another-id',
+    imageUrl: 'https://picsum.photos/seed/xr-meeting/600/400',
+    imageHint: 'new york meeting',
+    disabled: true,
+  },
+];
+
 
 /**
  * Adds a new cultural capsule to the mock data array.

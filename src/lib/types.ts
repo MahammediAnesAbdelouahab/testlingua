@@ -123,6 +123,17 @@ export type CultureProgress = {
   updatedAt: Date;
 };
 
+export type XRScenario = {
+  id: string;
+  title: string;
+  description: string;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  badgeText: string;
+  videoId: string;
+  imageUrl: string;
+  imageHint: string;
+  disabled?: boolean;
+};
 
 export type EducationEntry = {
     school: string;
