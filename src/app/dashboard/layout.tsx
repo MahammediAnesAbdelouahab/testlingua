@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from "next/link"
@@ -26,7 +25,6 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { AppSidebar } from "@/components/app-sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useUser, useAuth } from "@/context/user-context"
-import { cn } from "@/lib/utils";
 import { ClientOnly } from "@/components/client-only";
 import { useToast } from "@/hooks/use-toast";
 
@@ -35,7 +33,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const router = useRouter();
@@ -71,66 +69,36 @@ export default function DashboardLayout({
 
 
   return (
-    <div className="flex min-h-screen w-full flex-col">
-       {/* Mobile Sidebar (Sheet) */}
-        <div className="md:hidden">
-          <ClientOnly>
-            <Sheet>
-                <SheetTrigger asChild>
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        className="shrink-0 md:hidden"
-                    >
-                        <Menu className="h-5 w-5" />
-                        <span className="sr-only">Toggle navigation menu</span>
-                    </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="flex flex-col p-0">
-                    <AppSidebar />
-                </SheetContent>
-            </Sheet>
-          </ClientOnly>
-        </div>
-
-        {/* Desktop Floating Sidebar */}
-        <div className={cn(
-            "fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out md:flex",
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        )}>
-            <AppSidebar className="w-[280px]" />
-        </div>
-
-        {/* Scrim */}
-        {sidebarOpen && (
-            <div 
-                onClick={() => setSidebarOpen(false)}
-                className="fixed inset-0 z-40 bg-black/20 md:block"
-            ></div>
-        )}
-      
-      <div className={cn("flex flex-col flex-1 transition-all duration-300 ease-in-out", sidebarOpen ? "md:pl-[280px]" : "pl-0")}>
+    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
+      <div className="hidden border-r bg-card md:block">
+        <AppSidebar />
+      </div>
+      <div className="flex flex-col">
         <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
-          <div className="flex items-center gap-4">
+          <Sheet open={isMobileNavOpen} onOpenChange={setIsMobileNavOpen}>
+            <SheetTrigger asChild>
               <Button
                 variant="outline"
                 size="icon"
-                className="shrink-0"
-                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="shrink-0 md:hidden"
               >
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
-              <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
-                  <Image src="/logo.png" alt="LinguaSphere Logo" width={100} height={100} />
-                  <Image src="/nn1.png" alt="LinguaSphere" width="120" height="40" />
+            </SheetTrigger>
+            <SheetContent side="left" className="flex flex-col p-0">
+              <AppSidebar onLinkClick={() => setIsMobileNavOpen(false)} />
+            </SheetContent>
+          </Sheet>
+          
+           <div className="w-full flex-1 md:hidden">
+             <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
+                  <Image src="/logo.png" alt="LinguaSphere Logo" width={30} height={30} className="h-8 w-auto"/>
+                  <Image src="/nn1.png" alt="LinguaSphere" width="100" height="40" />
               </Link>
-          </div>
+           </div>
 
-
-           <div className="w-full flex-1">
-          </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 justify-end">
             <Button variant="ghost" size="icon" className="rounded-full">
               <Bell className="h-5 w-5" />
             </Button>
@@ -163,7 +131,7 @@ export default function DashboardLayout({
             </ClientOnly>
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
+        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background overflow-y-auto">
           {children}
         </main>
       </div>
