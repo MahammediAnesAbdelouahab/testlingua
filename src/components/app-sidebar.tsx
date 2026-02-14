@@ -11,7 +11,6 @@ import {
   LayoutDashboard,
   Trophy,
   BarChart3,
-  X,
   ShieldCheck,
   Smile,
 } from 'lucide-react';
@@ -41,7 +40,7 @@ export function AppSidebar({ className, onLinkClick }: AppSidebarProps) {
   const pathname = usePathname();
   const { userData } = useUser();
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleLinkClick = () => {
     if (onLinkClick) {
       onLinkClick();
     }
@@ -49,17 +48,15 @@ export function AppSidebar({ className, onLinkClick }: AppSidebarProps) {
 
 
   return (
-    <div className={cn("border-r bg-card h-full flex flex-col", className)}>
-      <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
+    <div className={cn("bg-card h-full flex flex-col", className)}>
+      {/* Logo Section - Hidden on mobile, visible on desktop */}
+      <div className="hidden md:flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
         <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
           <Image src="/logo.png" alt="LinguaSphere Logo" width={100} height={100} />
           <Image src="/nn1.png" alt="LinguaSphere" width="120" height="40" />
         </Link>
-         {/* Optional: Add a close button for the floating sidebar view */}
-         <Button variant="ghost" size="icon" className="ml-auto md:hidden" onClick={onLinkClick}>
-             <X className="h-4 w-4" />
-         </Button>
       </div>
+      
       <div className="flex-1 overflow-y-auto">
         <nav className="grid items-start px-2 text-sm font-medium lg:px-4 py-4">
           {navItems.map(({ href, icon: Icon, label }) => (
@@ -92,6 +89,7 @@ export function AppSidebar({ className, onLinkClick }: AppSidebarProps) {
           )}
         </nav>
       </div>
+      
       <div className="mt-auto p-4 border-t">
           <Button variant="outline" className="w-full" asChild>
               <Link href="/dashboard/profile" onClick={handleLinkClick}>
