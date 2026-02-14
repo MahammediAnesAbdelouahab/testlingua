@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -21,12 +20,12 @@ import { useUser } from '@/context/user-context';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
   { href: '/dashboard/learn', icon: BookOpen, label: 'Learn' },
   { href: '/dashboard/culture', icon: Globe2, label: 'Culture' },
   { href: '/dashboard/career', icon: Briefcase, label: 'Career' },
   { href: '/dashboard/teach', icon: GraduationCap, label: 'Teach' },
   { href: '/dashboard/leaderboard', icon: Trophy, label: 'Leaderboard' },
-  { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
 ];
 
 const adminNavItem = { href: '/dashboard/admin', icon: ShieldCheck, label: 'Admin' };

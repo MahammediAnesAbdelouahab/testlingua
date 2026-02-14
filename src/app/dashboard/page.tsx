@@ -7,7 +7,6 @@ import { mockCultureProgress, mockCulturalCapsules } from '@/lib/culture-data';
 import { DashboardHeroCard } from '@/components/dashboard-hero-card';
 import { DashboardModuleCard } from '@/components/dashboard-module-card';
 import { mockProgress } from '@/lib/data';
-import { MoodCheck } from '@/components/mood-check';
 
 export default function DashboardPage() {
   const { userData } = useUser();
@@ -35,8 +34,6 @@ export default function DashboardPage() {
       </div>
       
       <DashboardHeroCard />
-
-      <MoodCheck />
 
       <div className="grid gap-6 md:grid-cols-2">
         <DashboardModuleCard
