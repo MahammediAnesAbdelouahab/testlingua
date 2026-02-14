@@ -4,10 +4,10 @@ import Link from "next/link"
 import Image from "next/image";
 import {
   Menu,
-  User,
   Bell,
   LogOut,
   Loader2,
+  User,
 } from "lucide-react"
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -67,62 +67,65 @@ export default function DashboardLayout({
     );
   }
 
-
   return (
-    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-      <div className="hidden border-r bg-card md:block">
-        <AppSidebar />
-      </div>
-      <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+    <div className="flex min-h-screen w-full bg-background">
+      {/* Desktop Sidebar (Floating Style) */}
+      <aside className="hidden md:flex w-64 flex-col fixed inset-y-0 z-50 p-4">
+        <div className="flex-1 flex flex-col min-h-0 bg-card border rounded-2xl shadow-sm overflow-hidden">
+          <AppSidebar />
+        </div>
+      </aside>
+
+      <div className="flex flex-col flex-1 md:pl-64 transition-all duration-300">
+        <header className="flex h-16 items-center gap-4 border-b bg-card/50 backdrop-blur-md px-4 md:px-6 sticky top-0 z-30">
           <Sheet open={isMobileNavOpen} onOpenChange={setIsMobileNavOpen}>
             <SheetTrigger asChild>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon"
                 className="shrink-0 md:hidden"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-6 w-6" />
                 <span className="sr-only">Toggle navigation menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="flex flex-col p-0">
+            <SheetContent side="left" className="flex flex-col p-0 w-[280px]">
               <AppSidebar onLinkClick={() => setIsMobileNavOpen(false)} />
             </SheetContent>
           </Sheet>
           
-           <div className="w-full flex-1 md:hidden">
+          <div className="w-full flex-1 md:hidden">
              <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
                   <Image src="/logo.png" alt="LinguaSphere Logo" width={30} height={30} className="h-8 w-auto"/>
-                  <Image src="/nn1.png" alt="LinguaSphere" width="100" height="40" />
+                  <Image src="/nn1.png" alt="LinguaSphere" width="100" height="40" className="h-6 w-auto" />
               </Link>
-           </div>
+          </div>
 
           <div className="flex w-full items-center gap-2 justify-end">
-            <Button variant="ghost" size="icon" className="rounded-full">
+            <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:text-primary">
               <Bell className="h-5 w-5" />
             </Button>
             <ClientOnly>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                    <Avatar className="h-8 w-8">
+                  <Button variant="ghost" className="relative h-9 w-9 rounded-full ring-offset-background transition-all hover:ring-2 hover:ring-primary/20">
+                    <Avatar className="h-9 w-9">
                       <AvatarImage src={user.photoURL || `https://avatar.vercel.sh/${user.displayName}.png`} alt={user.displayName || ''} />
                       <AvatarFallback>{user.displayName?.charAt(0)}</AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>{user.displayName}</DropdownMenuLabel>
+                  <DropdownMenuLabel className="font-headline">{user.displayName}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href="/dashboard/profile">
+                    <Link href="/dashboard/profile" className="cursor-pointer">
                       <User className="mr-2 h-4 w-4" />
                       <span>Profile</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout}>
+                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive focus:text-destructive">
                       <LogOut className="mr-2 h-4 w-4" />
                       <span>Log out</span>
                   </DropdownMenuItem>
@@ -131,7 +134,8 @@ export default function DashboardLayout({
             </ClientOnly>
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background overflow-y-auto">
+
+        <main className="flex-1 p-4 md:p-8 lg:p-10 max-w-7xl mx-auto w-full">
           {children}
         </main>
       </div>
