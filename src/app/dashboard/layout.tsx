@@ -77,7 +77,7 @@ export default function DashboardLayout({
       </aside>
 
       <div className="flex flex-col flex-1 md:pl-64 transition-all duration-300">
-        <header className="flex h-16 items-center gap-4 border-b bg-card/50 backdrop-blur-md px-4 md:px-6 sticky top-0 z-30">
+        <header className="flex h-16 items-center border-b bg-card/50 backdrop-blur-md px-4 md:px-6 sticky top-0 z-30">
           <Sheet open={isMobileNavOpen} onOpenChange={setIsMobileNavOpen}>
             <SheetTrigger asChild>
               <Button
@@ -94,14 +94,14 @@ export default function DashboardLayout({
             </SheetContent>
           </Sheet>
           
-          <div className="w-full flex-1 md:hidden">
+          <div className="flex flex-1 items-center justify-center md:hidden">
              <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold">
-                  <Image src="/logo.png" alt="LinguaSphere Logo" width={30} height={30} className="h-8 w-auto"/>
-                  <Image src="/nn1.png" alt="LinguaSphere" width="100" height="40" className="h-6 w-auto" />
+                  <Image src="/logo.png" alt="LinguaSphere Logo" width={28} height={28} className="h-7 w-auto"/>
+                  <Image src="/nn1.png" alt="LinguaSphere" width="85" height="32" className="h-5 w-auto" />
               </Link>
           </div>
 
-          <div className="flex w-full items-center gap-2 justify-end">
+          <div className="flex items-center gap-2 justify-end">
             <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:text-primary">
               <Bell className="h-5 w-5" />
             </Button>
