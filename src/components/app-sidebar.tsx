@@ -48,8 +48,8 @@ export function AppSidebar({ className, onLinkClick }: AppSidebarProps) {
 
   return (
     <div className={cn("bg-card h-full flex flex-col", className)}>
-      {/* Hide logo section on mobile to avoid double logos when header is visible */}
-      <div className="hidden md:flex h-16 items-center border-b px-6">
+      {/* إظهار الشعار دائماً في الجزء العلوي من القائمة الجانبية */}
+      <div className="flex h-16 items-center border-b px-6">
         <Link href="/dashboard" className="flex items-center gap-2 font-headline font-semibold" onClick={handleLinkClick}>
           <Image src="/logo.png" alt="LinguaSphere Logo" width={32} height={32} className="h-8 w-auto" />
           <Image src="/nn1.png" alt="LinguaSphere" width="100" height="32" className="h-5 w-auto" />
